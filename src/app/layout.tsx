@@ -22,6 +22,12 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "PlaceMe — Your AI Career Assistant",
   description: "Build your portfolio, generate tailored resumes, and land your dream job with AI-powered tools.",
+  icons: { icon: "/favicon.svg" },
+  openGraph: {
+    title: "PlaceMe — Your AI Career Assistant",
+    description: "Four AI-powered tools in one platform: portfolio builder, resume generator, application tracker, and cold email drafter.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
