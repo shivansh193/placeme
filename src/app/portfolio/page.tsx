@@ -22,11 +22,11 @@ const CATEGORIES: { value: Category; label: string; icon: typeof GraduationCap; 
   { value: 'certification', label: 'Certification', icon: Award, example: 'AWS Solutions Architect Associate, earned December 2024...' },
 ];
 
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-}
+interface ChatMessage { id: string; role: 'user' | 'assistant'; content: string; }
+
+const CAT_ICONS: Record<string, typeof GraduationCap> = {
+  education: GraduationCap, experience: Briefcase, project: Code2, skill: Wrench, certification: Award,
+};
 
 export default function PortfolioPage() {
   const router = useRouter();
@@ -35,8 +35,8 @@ export default function PortfolioPage() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
-  const [showCatPicker, setShowCatPicker] = useState(false);
-  const chatEndRef = useRef<HTMLDivElement>(null);
+  const [showPicker, setShowPicker] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const s = loadState();
@@ -44,13 +44,10 @@ export default function PortfolioPage() {
     setState(s);
   }, [router]);
 
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
   if (!state) return null;
-
-  const selectedCat = CATEGORIES.find(c => c.value === category)!;
+  const cat = CATEGORIES.find(c => c.value === category)!;
 
   const handleSend = async () => {
     if (!input.trim() || loading) return;
@@ -58,239 +55,145 @@ export default function PortfolioPage() {
     setMessages(prev => [...prev, userMsg]);
     setInput('');
     setLoading(true);
-
     try {
       const extracted = await extractPortfolioItem(category, userMsg.content);
       const newItem: PortfolioItem = {
-        id: uuid(),
-        category,
-        title: extracted.title,
-        subtitle: extracted.subtitle,
-        description: extracted.description,
-        details: extracted.details,
-        date: new Date().toISOString(),
-        raw: userMsg.content,
+        id: uuid(), category,
+        title: extracted.title, subtitle: extracted.subtitle,
+        description: extracted.description, details: extracted.details,
+        date: new Date().toISOString(), raw: userMsg.content,
       };
-
-      const updatedState: AppState = {
-        ...state,
-        portfolio: [...state.portfolio, newItem],
-      };
-      saveState(updatedState);
-      setState(updatedState);
-
-      const assistantMsg: ChatMessage = {
-        id: uuid(),
-        role: 'assistant',
-        content: `Added to your portfolio:\n\n**${extracted.title}**${extracted.subtitle ? ` — ${extracted.subtitle}` : ''}\n\n${extracted.description}\n\nKeep adding more items or switch categories!`,
-      };
-      setMessages(prev => [...prev, assistantMsg]);
-    } catch {
+      const updated: AppState = { ...state, portfolio: [...state.portfolio, newItem] };
+      saveState(updated); setState(updated);
       setMessages(prev => [...prev, {
-        id: uuid(),
-        role: 'assistant',
-        content: 'Sorry, I had trouble processing that. Could you try again with more detail?',
+        id: uuid(), role: 'assistant',
+        content: `Added: ${extracted.title}${extracted.subtitle ? ` — ${extracted.subtitle}` : ''}\n\n${extracted.description}`,
       }]);
-    } finally {
-      setLoading(false);
-    }
+    } catch {
+      setMessages(prev => [...prev, { id: uuid(), role: 'assistant', content: 'Could not process that. Try again with more detail.' }]);
+    } finally { setLoading(false); }
   };
 
   const removeItem = (id: string) => {
-    const updated: AppState = {
-      ...state,
-      portfolio: state.portfolio.filter(p => p.id !== id),
-    };
-    saveState(updated);
-    setState(updated);
-  };
-
-  const categoryIcons: Record<string, typeof GraduationCap> = {
-    education: GraduationCap,
-    experience: Briefcase,
-    project: Code2,
-    skill: Wrench,
-    certification: Award,
+    const updated: AppState = { ...state, portfolio: state.portfolio.filter(p => p.id !== id) };
+    saveState(updated); setState(updated);
   };
 
   return (
     <Shell>
-      <div className="flex flex-col md:flex-row h-[calc(100vh-0px)] md:h-screen">
-        {/* Chat panel */}
+      <div className="flex flex-col md:flex-row h-[calc(100vh)] md:h-screen">
+        {/* Chat */}
         <div className="flex-1 flex flex-col min-w-0 border-r" style={{ borderColor: 'var(--border)' }}>
-          {/* Category picker */}
-          <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: 'var(--border)' }}>
+          <div className="px-6 py-3 border-b flex items-center gap-3" style={{ borderColor: 'var(--border)' }}>
             <div className="relative">
-              <button
-                onClick={() => setShowCatPicker(!showCatPicker)}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg border text-[13px] font-medium transition-all"
-                style={{ borderColor: 'var(--border)', background: 'var(--surface-raised)' }}
-              >
-                <selectedCat.icon className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-                {selectedCat.label}
-                <ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--fg-tertiary)' }} />
+              <button onClick={() => setShowPicker(!showPicker)}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-md border text-[13px] font-medium"
+                style={{ borderColor: 'var(--border)' }}>
+                <cat.icon className="w-3.5 h-3.5" style={{ color: 'var(--fg-3)' }} />
+                {cat.label}
+                <ChevronDown className="w-3 h-3" style={{ color: 'var(--fg-3)' }} />
               </button>
               <AnimatePresence>
-                {showCatPicker && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}
-                    className="absolute top-full left-0 mt-1 w-52 rounded-lg border shadow-lg z-10 overflow-hidden"
-                    style={{ background: 'var(--surface-raised)', borderColor: 'var(--border)' }}
-                  >
-                    {CATEGORIES.map(cat => (
-                      <button key={cat.value}
-                        onClick={() => { setCategory(cat.value); setShowCatPicker(false); }}
-                        className="flex items-center gap-3 w-full px-4 py-2.5 text-[13px] text-left transition-all"
+                {showPicker && (
+                  <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                    className="absolute top-full left-0 mt-1 w-44 rounded-md border shadow-lg z-10 overflow-hidden"
+                    style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
+                    {CATEGORIES.map(c => (
+                      <button key={c.value}
+                        onClick={() => { setCategory(c.value); setShowPicker(false); }}
+                        className="flex items-center gap-2 w-full px-3 py-2 text-[13px] text-left"
                         style={{
-                          background: cat.value === category ? 'var(--accent-subtle)' : 'transparent',
-                          color: cat.value === category ? 'var(--accent)' : 'var(--fg)',
+                          color: c.value === category ? 'var(--fg)' : 'var(--fg-2)',
+                          fontWeight: c.value === category ? 600 : 400,
+                          background: c.value === category ? 'var(--surface)' : 'transparent',
                         }}>
-                        <cat.icon className="w-4 h-4" />
-                        {cat.label}
+                        <c.icon className="w-3.5 h-3.5" /> {c.label}
                       </button>
                     ))}
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-            <p className="text-[12px]" style={{ color: 'var(--fg-tertiary)' }}>
-              Tell me about your {category} in natural language
-            </p>
+            <span className="text-[12px]" style={{ color: 'var(--fg-3)' }}>Describe your {category} in natural language</span>
           </div>
 
-          {/* Chat messages */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          <div className="flex-1 overflow-y-auto p-6 space-y-3">
             {messages.length === 0 && (
-              <div className="text-center py-16 space-y-4">
-                <div className="w-12 h-12 rounded-xl mx-auto flex items-center justify-center animate-float"
-                  style={{ background: 'var(--accent-subtle)' }}>
-                  <selectedCat.icon className="w-6 h-6" style={{ color: 'var(--accent)' }} />
-                </div>
-                <div>
-                  <p className="text-[13px] font-medium mb-1" style={{ color: 'var(--fg-secondary)' }}>
-                    Start typing about your {category}
-                  </p>
-                  <p className="text-[12px] max-w-sm mx-auto" style={{ color: 'var(--fg-tertiary)' }}>
-                    Try: &quot;{selectedCat.example}&quot;
-                  </p>
-                </div>
+              <div className="text-center py-20">
+                <p className="text-sm mb-1" style={{ color: 'var(--fg-3)' }}>Start typing about your {category}</p>
+                <p className="text-xs" style={{ color: 'var(--fg-3)' }}>e.g. &quot;{cat.example}&quot;</p>
               </div>
             )}
             {messages.map(msg => (
-              <motion.div
-                key={msg.id}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className="max-w-[80%] px-4 py-3 rounded-xl text-[13px] leading-relaxed whitespace-pre-wrap"
+              <motion.div key={msg.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className="max-w-[75%] px-3.5 py-2.5 rounded-lg text-[13px] leading-relaxed whitespace-pre-wrap"
                   style={{
-                    background: msg.role === 'user'
-                      ? 'var(--accent)'
-                      : 'var(--surface-raised)',
+                    background: msg.role === 'user' ? 'var(--accent)' : 'var(--surface)',
                     color: msg.role === 'user' ? 'white' : 'var(--fg)',
                     border: msg.role === 'assistant' ? '1px solid var(--border)' : 'none',
-                  }}
-                >
+                  }}>
                   {msg.content}
                 </div>
               </motion.div>
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="px-4 py-3 rounded-xl card">
-                  <div className="flex gap-1.5">
-                    <span className="typing-dot" />
-                    <span className="typing-dot" />
-                    <span className="typing-dot" />
-                  </div>
+                <div className="px-3.5 py-2.5 rounded-lg border" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+                  <div className="flex gap-1.5"><span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" /></div>
                 </div>
               </div>
             )}
-            <div ref={chatEndRef} />
+            <div ref={endRef} />
           </div>
 
-          {/* Input */}
           <div className="p-4 border-t" style={{ borderColor: 'var(--border)' }}>
             <div className="flex gap-2">
-              <input
-                value={input}
+              <input value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
                 placeholder={`Tell me about your ${category}...`}
-                className="input flex-1"
+                className="flex-1 px-3 py-2 rounded-md border text-sm outline-none"
+                style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
               />
-              <button
-                onClick={handleSend}
-                disabled={!input.trim() || loading}
-                className="btn-primary"
-              >
+              <button onClick={handleSend} disabled={!input.trim() || loading}
+                className="px-3 py-2 rounded-md text-white disabled:opacity-40 cursor-pointer"
+                style={{ background: 'var(--accent)' }}>
                 <Send className="w-4 h-4" />
               </button>
             </div>
           </div>
         </div>
 
-        {/* Portfolio preview */}
-        <div className="w-full md:w-[380px] overflow-y-auto p-6" style={{ background: 'var(--bg)' }}>
+        {/* Preview */}
+        <div className="w-full md:w-80 overflow-y-auto p-6" style={{ background: 'var(--bg)' }}>
           <div className="flex items-center justify-between mb-5">
-            <p className="eyebrow">Portfolio Preview</p>
-            <span className="text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
-              {state.portfolio.length} items
-            </span>
+            <p className="text-xs font-medium" style={{ color: 'var(--fg-3)' }}>Portfolio</p>
+            <span className="text-xs" style={{ color: 'var(--fg-3)' }}>{state.portfolio.length}</span>
           </div>
           {state.portfolio.length === 0 ? (
-            <div className="text-center py-16">
-              <p className="text-[13px]" style={{ color: 'var(--fg-tertiary)' }}>
-                Your items will appear here as you add them.
-              </p>
-            </div>
+            <p className="text-[13px] py-12 text-center" style={{ color: 'var(--fg-3)' }}>Items appear here as you add them.</p>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {state.portfolio.map(item => {
-                const Icon = categoryIcons[item.category] || Code2;
+                const Icon = CAT_ICONS[item.category] || Code2;
                 return (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="card p-4 group"
-                  >
+                  <motion.div key={item.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }}
+                    className="p-3 rounded-md border group" style={{ borderColor: 'var(--border)' }}>
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                          style={{ background: 'var(--accent-subtle)' }}>
-                          <Icon className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                        </div>
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <Icon className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--fg-3)' }} />
                         <div className="min-w-0">
                           <p className="text-[13px] font-medium truncate">{item.title}</p>
-                          {item.subtitle && (
-                            <p className="text-[11px] truncate" style={{ color: 'var(--fg-tertiary)' }}>{item.subtitle}</p>
-                          )}
-                          <p className="text-[12px] mt-1 line-clamp-2" style={{ color: 'var(--fg-secondary)' }}>
-                            {item.description}
-                          </p>
+                          {item.subtitle && <p className="text-[12px] truncate" style={{ color: 'var(--fg-3)' }}>{item.subtitle}</p>}
+                          <p className="text-[12px] mt-1 line-clamp-2" style={{ color: 'var(--fg-2)' }}>{item.description}</p>
                         </div>
                       </div>
-                      <button
-                        onClick={() => removeItem(item.id)}
-                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg transition-opacity"
-                        style={{ color: '#EF4444' }}
-                      >
+                      <button onClick={() => removeItem(item.id)}
+                        className="opacity-0 group-hover:opacity-100 p-1 transition-opacity" style={{ color: 'var(--red)' }}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    {Object.keys(item.details).length > 0 && (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {Object.entries(item.details).map(([key, val]) => (
-                          <span key={key} className="pill"
-                            style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}>
-                            {key}: {val}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </motion.div>
                 );
               })}
