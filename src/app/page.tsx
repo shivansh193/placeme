@@ -190,7 +190,7 @@ export default function LandingPage() {
 
         {/* Hero — two column */}
         <motion.section variants={stagger} initial="hidden" animate="visible"
-          className="pt-28 md:pt-36 pb-16 md:pb-24">
+          className="pt-28 md:pt-36 pb-8 md:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
               <motion.h1 variants={fadeUp}
@@ -213,7 +213,7 @@ export default function LandingPage() {
                 </Link>
                 <a href="#features"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium no-underline border transition-all duration-200"
-                  style={{ borderColor: 'var(--border)', color: 'var(--fg)', background: 'transparent' }}
+                  style={{ borderColor: 'var(--border)', color: 'var(--fg)', background: 'transparent', borderRadius: 0 }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--fg)'; }}>
                   See features

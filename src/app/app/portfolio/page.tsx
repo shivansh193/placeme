@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   GraduationCap, Briefcase, Code2, Wrench, Award,
-  Send, Trash2, ChevronDown,
+  Send, Trash2, ChevronDown, FolderOpen,
 } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { loadState, saveState, type AppState, type PortfolioItem } from '@/lib/store';
@@ -171,7 +171,11 @@ export default function PortfolioPage() {
             <span className="text-[12px]" style={{ color: 'var(--fg-muted)' }}>{state.portfolio.length}</span>
           </div>
           {state.portfolio.length === 0 ? (
-            <p className="text-[13px] py-12 text-center" style={{ color: 'var(--fg-muted)' }}>Items appear here as you add them.</p>
+            <div className="py-12 text-center">
+              <FolderOpen className="w-8 h-8 mx-auto mb-3" style={{ color: 'var(--border)' }} />
+              <p className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>Items appear here as you add them.</p>
+              <p className="text-[11px] mt-1" style={{ color: 'var(--fg-muted)' }}>Describe your experiences in the chat</p>
+            </div>
           ) : (
             <div className="border-t" style={{ borderColor: 'var(--border)' }}>
               {state.portfolio.map(item => {
