@@ -52,14 +52,19 @@ Stats at a glance — total applications, response rate, interviews, offers, plu
 - **Storage**: localStorage (no backend needed)
 - **Deployment**: Vercel
 
-## Design Philosophy
+## Design — "Obsidian"
 
-- **Linear meets Notion** — clean, minimal, great typography
-- Warm neutral palette — professional but friendly
-- Smooth animations with Framer Motion
-- Full dark mode support with system preference detection
-- Responsive design (mobile-first)
-- Accessible sidebar navigation
+A custom design system built for clarity and polish:
+
+- **Indigo/Violet gradient** accent palette — distinctive, premium feel
+- **Glass-morphism cards** with backdrop blur in dark mode
+- **Deep navy dark theme** (#0B1120) with subtle radial gradient ambient glow
+- **Gradient icon badges** on stat cards, nav items, and action buttons
+- **Floating & hover-lift animations** — purposeful, smooth micro-interactions
+- **Active nav indicator** with gradient bar for spatial clarity
+- Full dark mode with system preference detection
+- Responsive sidebar navigation (desktop) + drawer (mobile)
+- Consistent utility classes: `glass-card`, `btn-primary`, `gradient-text`, `stat-card`
 
 ## Getting Started
 
