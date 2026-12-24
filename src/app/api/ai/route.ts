@@ -4,7 +4,7 @@ export async function POST(req: NextRequest) {
   try {
     const { messages } = await req.json();
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
         { content: generateFallbackResponse(messages) },
@@ -12,23 +12,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages,
-        max_tokens: 2000,
-        temperature: 0.7,
-      }),
-    });
+    const geminiMessages = messages.map((m: { role: string; content: string }) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }],
+    }));
+
+    const systemInstruction = messages.find((m: { role: string }) => m.role === 'system');
+    const chatMessages = geminiMessages.filter((m: { role: string }) => m.role !== 'model' || true).filter((_: unknown, i: number) => messages[i]?.role !== 'system');
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: chatMessages,
+          ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction.content }] } } : {}),
+          generationConfig: { maxOutputTokens: 2000, temperature: 0.7 },
+        }),
+      }
+    );
 
     if (!res.ok) {
       const error = await res.text();
-      console.error('OpenAI error:', error);
+      console.error('Gemini error:', error);
       return NextResponse.json(
         { content: generateFallbackResponse(messages) },
         { status: 200 }
@@ -36,7 +43,8 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await res.json();
-    return NextResponse.json({ content: data.choices[0].message.content });
+    const content = data.candidates?.[0]?.content?.parts?.[0]?.text || generateFallbackResponse(messages);
+    return NextResponse.json({ content });
   } catch (error) {
     console.error('AI route error:', error);
     return NextResponse.json(
