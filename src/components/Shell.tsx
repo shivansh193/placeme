@@ -8,11 +8,11 @@ import {
 } from 'lucide-react';
 
 const NAV = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/portfolio', label: 'Portfolio', icon: FolderOpen },
-  { href: '/generate', label: 'Generate', icon: FileText },
-  { href: '/tracker', label: 'Tracker', icon: ListChecks },
-  { href: '/cold-email', label: 'Cold Email', icon: Mail },
+  { href: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/app/portfolio', label: 'Portfolio', icon: FolderOpen },
+  { href: '/app/generate', label: 'Generate', icon: FileText },
+  { href: '/app/tracker', label: 'Tracker', icon: ListChecks },
+  { href: '/app/cold-email', label: 'Cold Email', icon: Mail },
 ];
 
 export default function Shell({ children }: { children: React.ReactNode }) {
@@ -41,7 +41,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar */}
       <nav className="hidden md:flex flex-col w-48 shrink-0 border-r py-5 px-4"
         style={{ borderColor: 'var(--border)' }}>
-        <Link href="/dashboard" className="display text-lg mb-8 block" style={{ color: 'var(--fg)' }}>
+        <Link href="/app/dashboard" className="display text-lg mb-8 block" style={{ color: 'var(--fg)' }}>
           PlaceMe
         </Link>
         <div className="flex-1 space-y-0.5">
@@ -70,7 +70,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {/* Mobile header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 h-12 border-b"
         style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
-        <Link href="/dashboard" className="display text-base" style={{ color: 'var(--fg)' }}>PlaceMe</Link>
+        <Link href="/app/dashboard" className="display text-base" style={{ color: 'var(--fg)' }}>PlaceMe</Link>
         <button onClick={() => setMobileOpen(true)} style={{ color: 'var(--fg)' }}><Menu className="w-5 h-5" /></button>
       </div>
 

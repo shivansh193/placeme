@@ -1,116 +1,122 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { loadState, saveState, type UserProfile } from '@/lib/store';
+import Link from 'next/link';
+import { motion, useInView } from 'framer-motion';
+import { useRef } from 'react';
 
-const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
 const fadeUp = { hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
+const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
+
+function ScrollSection({ children, className, style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-60px' });
+  return (
+    <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className={className} style={style}>
+      {children}
+    </motion.div>
+  );
+}
 
 const FEATURES = [
-  { title: 'Portfolio Builder', text: 'Describe your experience in natural language. AI structures it into clean, organized entries.' },
-  { title: 'Resume Generator', text: 'Paste a job description. Get a tailored resume with a match score, built from your portfolio.' },
-  { title: 'Application Tracker', text: 'Track every application from applied to offer. Notes, status updates, all in one place.' },
+  {
+    label: 'Portfolio Builder',
+    description: 'Describe your experiences in natural language. AI structures them into polished entries.',
+  },
+  {
+    label: 'Resume Generator',
+    description: 'Paste a job description, get a tailored resume with a match score in seconds.',
+  },
+  {
+    label: 'Application Tracker',
+    description: 'Track every application from submitted to offer. Status, notes, everything in one place.',
+  },
 ];
 
-export default function Home() {
-  const router = useRouter();
-  const [step, setStep] = useState<'hero' | 'form'>('hero');
-  const [form, setForm] = useState({ name: '', targetRole: '', bio: '' });
+const STEPS = [
+  { num: '01', text: 'Tell us about yourself' },
+  { num: '02', text: 'Build your portfolio via chat' },
+  { num: '03', text: 'Generate, track, and land roles' },
+];
 
-  useEffect(() => {
-    const s = loadState();
-    if (s.profile.onboarded) router.replace('/dashboard');
-  }, [router]);
-
-  const handleStart = () => {
-    const profile: UserProfile = {
-      name: form.name, targetRole: form.targetRole, bio: form.bio,
-      onboarded: true,
-    };
-    const s = loadState();
-    saveState({ ...s, profile });
-    router.push('/dashboard');
-  };
-
-  if (step === 'form') {
-    return (
-      <div className="min-h-screen flex items-center justify-center px-6" style={{ background: 'var(--bg)' }}>
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-          className="w-full max-w-sm">
-          <h2 className="display text-3xl mb-1" style={{ color: 'var(--fg)' }}>Get started</h2>
-          <p className="text-sm mb-8" style={{ color: 'var(--fg-muted)' }}>Tell us a bit about yourself.</p>
-          <div className="space-y-4">
-            {[
-              { key: 'name', label: 'Full name', placeholder: 'Jane Doe' },
-              { key: 'targetRole', label: 'Target role', placeholder: 'Software Engineer' },
-              { key: 'bio', label: 'Short bio', placeholder: 'CS student at MIT, interested in distributed systems...' },
-            ].map(f => (
-              <div key={f.key}>
-                <label className="section-label block mb-1.5" style={{ fontSize: '11px' }}>{f.label}</label>
-                <input
-                  value={form[f.key as keyof typeof form]}
-                  onChange={e => setForm({ ...form, [f.key]: e.target.value })}
-                  placeholder={f.placeholder}
-                  className="w-full px-3 py-2.5 border text-sm outline-none"
-                  style={{
-                    borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)',
-                    borderRadius: 0,
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-          <button onClick={handleStart}
-            disabled={!form.name.trim()}
-            className="w-full mt-6 py-3 text-sm font-medium disabled:opacity-40 cursor-pointer"
-            style={{
-              background: 'var(--btn-bg)', color: 'var(--btn-fg)',
-              borderRadius: 0, border: 'none',
-            }}>
-            Continue
-          </button>
-        </motion.div>
-      </div>
-    );
-  }
-
+export default function LandingPage() {
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
-      <div className="flex-1 flex flex-col justify-center max-w-[720px] mx-auto w-full px-6 md:px-12 py-20">
-        <motion.div variants={stagger} initial="hidden" animate="visible">
+    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
+      <div className="max-w-[960px] mx-auto px-6 md:px-12">
+
+        {/* Hero */}
+        <motion.section variants={stagger} initial="hidden" animate="visible"
+          className="pt-32 pb-20">
           <motion.h1 variants={fadeUp}
-            className="display-italic mb-6"
+            className="display-italic mb-4"
             style={{ fontSize: 'clamp(40px, 8vw, 72px)', color: 'var(--fg)' }}>
-            Your placement journey, organized.
+            PlaceMe
           </motion.h1>
           <motion.p variants={fadeUp}
-            className="text-lg max-w-md mb-10" style={{ color: 'var(--body)' }}>
-            Build your portfolio, generate tailored resumes, track applications, and draft cold emails — all powered by AI.
+            className="mb-10"
+            style={{ fontSize: '24px', color: 'var(--fg-muted)', lineHeight: 1.4 }}>
+            Your placement journey, organized.
           </motion.p>
-          <motion.button variants={fadeUp}
-            onClick={() => setStep('form')}
-            className="py-3 px-6 text-sm font-medium cursor-pointer"
-            style={{
-              background: 'var(--btn-bg)', color: 'var(--btn-fg)',
-              borderRadius: 0, border: 'none',
-            }}>
-            Get started
-          </motion.button>
-        </motion.div>
+          <motion.div variants={fadeUp}>
+            <Link href="/app"
+              className="inline-block py-3 px-6 text-sm font-medium no-underline"
+              style={{
+                background: 'var(--btn-bg)', color: 'var(--btn-fg)',
+                borderRadius: 0,
+              }}>
+              Start planning
+            </Link>
+          </motion.div>
+          <motion.p variants={fadeUp}
+            className="mt-4 text-[13px]" style={{ color: 'var(--fg-muted)' }}>
+            No sign-up needed.
+          </motion.p>
+        </motion.section>
 
-        <motion.div variants={stagger} initial="hidden" animate="visible"
-          className="mt-20 border-t pt-10" style={{ borderColor: 'var(--border)' }}>
+        {/* Description */}
+        <ScrollSection>
+          <motion.div variants={fadeUp}
+            className="pb-20 border-t pt-12" style={{ borderColor: 'var(--border)' }}>
+            <p style={{ fontSize: '20px', maxWidth: '600px', color: 'var(--body)', lineHeight: 1.7 }}>
+              PlaceMe is an AI-powered career assistant that helps students build portfolios, generate tailored
+              resumes, track applications, and draft cold emails — all from a single, clean interface.
+              No accounts, no clutter, just the tools you need to land your next role.
+            </p>
+          </motion.div>
+        </ScrollSection>
+
+        {/* Features */}
+        <ScrollSection>
           {FEATURES.map((f, i) => (
-            <motion.div key={f.title} variants={fadeUp}
-              className={`py-6 ${i < FEATURES.length - 1 ? 'border-b' : ''}`}
+            <motion.div key={f.label} variants={fadeUp}
+              className={`py-10 ${i < FEATURES.length - 1 ? 'border-b' : ''} ${i === 0 ? 'border-t' : ''}`}
               style={{ borderColor: 'var(--border)' }}>
-              <p className="section-label mb-2">{f.title}</p>
-              <p style={{ color: 'var(--body)' }}>{f.text}</p>
+              <p className="section-label mb-3">{f.label}</p>
+              <p className="display" style={{ fontSize: '28px', color: 'var(--fg)', lineHeight: 1.2 }}>
+                {f.description}
+              </p>
             </motion.div>
           ))}
-        </motion.div>
+        </ScrollSection>
+
+        {/* How it works */}
+        <ScrollSection className="py-20 border-t" style={{ borderColor: 'var(--border)' } as React.CSSProperties}>
+          <motion.p variants={fadeUp} className="section-label mb-10">How it works</motion.p>
+          <div className="grid md:grid-cols-3 gap-8">
+            {STEPS.map(s => (
+              <motion.div key={s.num} variants={fadeUp}>
+                <p className="display mb-2" style={{ fontSize: '48px', color: 'var(--fg)' }}>{s.num}</p>
+                <p style={{ color: 'var(--body)', fontSize: '16px' }}>{s.text}</p>
+              </motion.div>
+            ))}
+          </div>
+        </ScrollSection>
+
+        {/* Footer */}
+        <footer className="py-10 border-t text-center" style={{ borderColor: 'var(--border)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--fg-muted)' }}>
+            Built for ForgeHacks 2026 &middot; Open Innovation
+          </p>
+        </footer>
       </div>
     </div>
   );

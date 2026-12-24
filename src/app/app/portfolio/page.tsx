@@ -40,7 +40,7 @@ export default function PortfolioPage() {
 
   useEffect(() => {
     const s = loadState();
-    if (!s.profile.onboarded) { router.replace('/'); return; }
+    if (!s.profile.onboarded) { router.replace('/app'); return; }
     setState(s);
   }, [router]);
 

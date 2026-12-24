@@ -65,10 +65,10 @@ export default function Dashboard() {
               <p className="section-label mb-4" style={{ fontSize: '12px' }}>Quick actions</p>
               <div className="space-y-0 border-t" style={{ borderColor: 'var(--border)' }}>
                 {[
-                  { href: '/portfolio', label: 'Build portfolio', icon: FolderOpen },
-                  { href: '/generate', label: 'Generate resume', icon: FileText },
-                  { href: '/tracker', label: 'Track application', icon: ListChecks },
-                  { href: '/cold-email', label: 'Draft email', icon: Mail },
+                  { href: '/app/portfolio', label: 'Build portfolio', icon: FolderOpen },
+                  { href: '/app/generate', label: 'Generate resume', icon: FileText },
+                  { href: '/app/tracker', label: 'Track application', icon: ListChecks },
+                  { href: '/app/cold-email', label: 'Draft email', icon: Mail },
                 ].map(a => (
                   <Link key={a.href} href={a.href}
                     className="flex items-center gap-3 py-3 text-[13px] group border-b transition-colors"
@@ -87,7 +87,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between mb-4">
                 <p className="section-label" style={{ fontSize: '12px' }}>Recent applications</p>
                 {applications.length > 0 && (
-                  <Link href="/tracker" className="text-[13px] no-underline hover:underline transition-all"
+                  <Link href="/app/tracker" className="text-[13px] no-underline hover:underline transition-all"
                     style={{ color: 'var(--accent)', textDecorationColor: 'var(--accent)' }}>View all</Link>
                 )}
               </div>
@@ -95,7 +95,7 @@ export default function Dashboard() {
               {recent.length === 0 ? (
                 <p className="text-sm py-10 text-center border-t" style={{ color: 'var(--fg-muted)', borderColor: 'var(--border)' }}>
                   No applications yet.{' '}
-                  <Link href="/tracker" className="no-underline hover:underline" style={{ color: 'var(--accent)' }}>Add one</Link>
+                  <Link href="/app/tracker" className="no-underline hover:underline" style={{ color: 'var(--accent)' }}>Add one</Link>
                 </p>
               ) : (
                 <div className="border-t" style={{ borderColor: 'var(--border)' }}>
