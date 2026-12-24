@@ -14,8 +14,6 @@ import {
   Sun,
   Menu,
   X,
-  Zap,
-  User,
 } from 'lucide-react';
 import type { UserProfile } from '@/lib/store';
 
@@ -54,147 +52,120 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const NavLink = ({ item, mobile = false }: { item: typeof NAV_ITEMS[0]; mobile?: boolean }) => {
-    const active = pathname === item.href || pathname.startsWith(item.href + '/');
-    return (
-      <Link
-        href={item.href}
-        onClick={mobile ? () => setMobileOpen(false) : undefined}
-        className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200 ${active ? 'nav-active' : ''}`}
-        style={{
-          background: active ? 'var(--accent-bg)' : 'transparent',
-          color: active ? 'var(--color-accent)' : 'var(--muted)',
-        }}
-      >
-        <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
-          style={{
-            background: active ? 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' : 'transparent',
-          }}
-        >
-          <item.icon
-            className="w-[16px] h-[16px] transition-colors"
-            style={{ color: active ? 'white' : 'var(--muted-2)' }}
-          />
-        </div>
-        {item.label}
-      </Link>
-    );
-  };
-
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: 'var(--background)' }}>
+    <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
       {/* Desktop Sidebar */}
       <aside
-        className="hidden md:flex flex-col w-[260px] shrink-0 border-r"
-        style={{ borderColor: 'var(--border-color)', background: 'var(--sidebar-bg)' }}
+        className="hidden md:flex flex-col w-[220px] shrink-0 border-r"
+        style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}
       >
         {/* Logo */}
-        <div className="p-6 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center animate-glow"
-            style={{ background: 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' }}>
-            <Zap className="w-[18px] h-[18px] text-white" />
-          </div>
-          <span className="text-lg font-bold tracking-tight gradient-text">PlaceMe</span>
+        <div className="px-5 pt-6 pb-8">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'var(--accent)' }}>
+              <span className="text-white text-xs font-bold">P</span>
+            </div>
+            <span className="display text-lg" style={{ letterSpacing: '-0.03em' }}>PlaceMe</span>
+          </Link>
         </div>
 
-        {/* Nav section label */}
-        <div className="px-6 mb-2">
-          <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'var(--muted-2)' }}>
-            Menu
-          </p>
-        </div>
-
-        {/* Nav items */}
-        <nav className="flex-1 px-3 space-y-1">
-          {NAV_ITEMS.map(item => (
-            <NavLink key={item.href} item={item} />
-          ))}
+        {/* Nav */}
+        <nav className="flex-1 px-3 space-y-0.5">
+          <p className="eyebrow px-3 pb-2">Navigate</p>
+          {NAV_ITEMS.map(item => {
+            const active = pathname === item.href || pathname.startsWith(item.href + '/');
+            return (
+              <Link key={item.href} href={item.href}
+                className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all ${active ? 'nav-active' : ''}`}
+                style={{
+                  background: active ? 'var(--accent-subtle)' : 'transparent',
+                  color: active ? 'var(--accent)' : 'var(--fg-secondary)',
+                }}>
+                <item.icon className="w-4 h-4" style={{ strokeWidth: active ? 2 : 1.5 }} />
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Footer */}
-        <div className="p-4 mx-3 mb-3 rounded-xl" style={{ background: 'var(--glow)' }}>
+        <div className="px-3 pb-4 space-y-3">
           {profile && (
-            <div className="flex items-center gap-3 mb-3">
-              <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' }}
-              >
-                <User className="w-4 h-4 text-white" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{profile.name}</p>
-                <p className="text-[11px] truncate" style={{ color: 'var(--muted)' }}>{profile.targetRole}</p>
-              </div>
+            <div className="px-3 py-2.5 rounded-lg" style={{ background: 'var(--surface)' }}>
+              <p className="text-[13px] font-medium truncate">{profile.name}</p>
+              <p className="text-[11px] truncate" style={{ color: 'var(--fg-tertiary)' }}>{profile.targetRole}</p>
             </div>
           )}
           <button
             onClick={toggleDark}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs w-full transition-all hover:opacity-80"
-            style={{ color: 'var(--muted)', background: 'var(--card)' }}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-medium w-full transition-colors"
+            style={{ color: 'var(--fg-tertiary)' }}
           >
             {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            {dark ? 'Light mode' : 'Dark mode'}
+            {dark ? 'Light' : 'Dark'}
           </button>
         </div>
       </aside>
 
       {/* Mobile header */}
       <div
-        className="md:hidden fixed top-0 left-0 right-0 z-50 h-14 flex items-center justify-between px-4 border-b"
-        style={{ background: 'var(--sidebar-bg)', borderColor: 'var(--border-color)', backdropFilter: 'blur(12px)' }}
+        className="md:hidden fixed top-0 left-0 right-0 z-50 h-12 flex items-center justify-between px-4 border-b"
+        style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
       >
-        <div className="flex items-center gap-2.5">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' }}
-          >
-            <Zap className="w-4 h-4 text-white" />
+        <Link href="/dashboard" className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'var(--accent)' }}>
+            <span className="text-white text-[10px] font-bold">P</span>
           </div>
-          <span className="font-bold gradient-text">PlaceMe</span>
-        </div>
+          <span className="display text-base">PlaceMe</span>
+        </Link>
         <div className="flex items-center gap-1">
-          <button onClick={toggleDark} className="p-2 rounded-lg" style={{ color: 'var(--muted)' }}>
+          <button onClick={toggleDark} className="p-2 rounded-lg" style={{ color: 'var(--fg-tertiary)' }}>
             {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
-          <button onClick={() => setMobileOpen(true)} className="p-2 rounded-lg" style={{ color: 'var(--muted)' }}>
+          <button onClick={() => setMobileOpen(true)} className="p-2 rounded-lg" style={{ color: 'var(--fg-secondary)' }}>
             <Menu className="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      {/* Mobile nav overlay */}
+      {/* Mobile nav */}
       <AnimatePresence>
         {mobileOpen && (
           <>
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="md:hidden fixed inset-0 z-50"
-              style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
+              style={{ background: 'rgba(0,0,0,0.5)' }}
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
               initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="md:hidden fixed inset-y-0 left-0 z-50 w-[280px] flex flex-col"
-              style={{ background: 'var(--sidebar-bg)' }}
+              className="md:hidden fixed inset-y-0 left-0 z-50 w-[260px] flex flex-col border-r"
+              style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
             >
-              <div className="p-5 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-                    style={{ background: 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' }}>
-                    <Zap className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="font-bold text-lg gradient-text">PlaceMe</span>
-                </div>
-                <button onClick={() => setMobileOpen(false)} className="p-2 rounded-lg" style={{ color: 'var(--muted)' }}>
+              <div className="p-4 flex items-center justify-between">
+                <span className="display text-lg">PlaceMe</span>
+                <button onClick={() => setMobileOpen(false)} className="p-2" style={{ color: 'var(--fg-tertiary)' }}>
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <nav className="flex-1 px-3 space-y-1">
-                {NAV_ITEMS.map(item => (
-                  <NavLink key={item.href} item={item} mobile />
-                ))}
+              <nav className="flex-1 px-3 space-y-0.5">
+                {NAV_ITEMS.map(item => {
+                  const active = pathname === item.href;
+                  return (
+                    <Link key={item.href} href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${active ? 'nav-active' : ''}`}
+                      style={{
+                        background: active ? 'var(--accent-subtle)' : 'transparent',
+                        color: active ? 'var(--accent)' : 'var(--fg-secondary)',
+                      }}>
+                      <item.icon className="w-4 h-4" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
               </nav>
             </motion.div>
           </>
@@ -202,7 +173,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* Main content */}
-      <main className="flex-1 overflow-y-auto md:pt-0 pt-14">
+      <main className="flex-1 overflow-y-auto md:pt-0 pt-12 relative z-[1]">
         {children}
       </main>
     </div>

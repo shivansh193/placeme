@@ -61,105 +61,107 @@ export default function ColdEmailPage() {
 
   return (
     <Shell>
-      <div className="max-w-4xl mx-auto p-6 md:p-8 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Cold Email Drafter</h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>
+      <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <p className="eyebrow mb-2" style={{ color: 'var(--accent)' }}>Outreach</p>
+          <h1 className="display text-3xl md:text-4xl mb-1">Cold Email</h1>
+          <p className="text-sm" style={{ color: 'var(--fg-secondary)' }}>
             Generate a personalized cold email, then humanize it to remove AI patterns.
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Select application */}
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--muted)' }}>Select an Application</label>
-              {state.applications.length === 0 ? (
-                <div className="flex items-center gap-3 p-4 rounded-xl border"
-                  style={{ background: 'var(--warning-bg)', borderColor: 'var(--color-warning)', color: 'var(--color-warning)' }}>
-                  <AlertCircle className="w-5 h-5 shrink-0" />
-                  <p className="text-sm">Add applications in the tracker first.</p>
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-80 overflow-y-auto">
-                  {state.applications.map(app => (
-                    <button
-                      key={app.id}
-                      onClick={() => setSelectedApp(app)}
-                      className="w-full text-left p-4 rounded-xl border transition-all"
-                      style={{
-                        background: selectedApp?.id === app.id ? 'var(--accent-bg)' : 'var(--card)',
-                        borderColor: selectedApp?.id === app.id ? 'var(--color-accent)' : 'var(--border-color)',
-                        boxShadow: selectedApp?.id === app.id ? '0 0 0 1px var(--color-accent)' : 'none',
-                      }}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                          style={{ background: selectedApp?.id === app.id ? 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' : 'var(--glow)' }}>
-                          <Building2 className="w-4 h-4" style={{ color: selectedApp?.id === app.id ? 'white' : 'var(--muted)' }} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold truncate">{app.company}</p>
-                          <p className="text-xs" style={{ color: 'var(--muted)' }}>{app.role}</p>
-                        </div>
-                        {app.coldEmail && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full shrink-0 font-semibold"
-                            style={{ background: 'var(--success-bg)', color: 'var(--color-success)' }}>
-                            Drafted
-                          </span>
-                        )}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="space-y-4"
+          >
+            <p className="eyebrow">Select an Application</p>
+            {state.applications.length === 0 ? (
+              <div className="flex items-center gap-3 p-4 rounded-xl" style={{ background: 'var(--warning-subtle)' }}>
+                <AlertCircle className="w-4 h-4 shrink-0" style={{ color: '#D97706' }} />
+                <p className="text-[13px]" style={{ color: '#D97706' }}>Add applications in the tracker first.</p>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-80 overflow-y-auto">
+                {state.applications.map(app => (
+                  <button
+                    key={app.id}
+                    onClick={() => setSelectedApp(app)}
+                    className="w-full text-left p-3.5 rounded-lg border transition-all"
+                    style={{
+                      background: selectedApp?.id === app.id ? 'var(--accent-subtle)' : 'var(--surface-raised)',
+                      borderColor: selectedApp?.id === app.id ? 'var(--accent)' : 'var(--border)',
+                    }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: selectedApp?.id === app.id ? 'var(--accent)' : 'var(--surface-hover)' }}>
+                        <Building2 className="w-4 h-4" style={{ color: selectedApp?.id === app.id ? 'white' : 'var(--fg-tertiary)' }} />
                       </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-semibold truncate">{app.company}</p>
+                        <p className="text-[12px]" style={{ color: 'var(--fg-tertiary)' }}>{app.role}</p>
+                      </div>
+                      {app.coldEmail && (
+                        <span className="pill" style={{ background: 'var(--success-subtle)', color: '#059669' }}>
+                          Drafted
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
 
             <button
               onClick={handleGenerate}
               disabled={!selectedApp || loading}
-              className="btn-primary w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-medium"
+              className="btn-primary w-full justify-center"
+              style={{ padding: '14px' }}
             >
               {loading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Generating &amp; Humanizing...</span>
+                  Generating &amp; Humanizing...
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Generate Cold Email</span>
+                  Generate Cold Email
                 </>
               )}
             </button>
-          </div>
+          </motion.div>
 
           {/* Result */}
-          <div>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+          >
             {result ? (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="space-y-4"
-              >
+              <div className="space-y-4">
                 {/* Toggle */}
-                <div className="flex items-center gap-1 p-1 rounded-xl glass-card">
+                <div className="flex items-center gap-1 p-1 rounded-lg card">
                   <button
                     onClick={() => setShowDraft(false)}
-                    className="flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all"
+                    className="flex-1 py-2.5 rounded-md text-[12px] font-semibold transition-all"
                     style={{
-                      background: !showDraft ? 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' : 'transparent',
-                      color: !showDraft ? 'white' : 'var(--muted)',
+                      background: !showDraft ? 'var(--accent)' : 'transparent',
+                      color: !showDraft ? 'white' : 'var(--fg-tertiary)',
                     }}
                   >
                     Humanized
                   </button>
                   <button
                     onClick={() => setShowDraft(true)}
-                    className="flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all"
+                    className="flex-1 py-2.5 rounded-md text-[12px] font-semibold transition-all"
                     style={{
-                      background: showDraft ? 'var(--card-hover)' : 'transparent',
-                      color: showDraft ? 'var(--foreground)' : 'var(--muted-2)',
+                      background: showDraft ? 'var(--surface-hover)' : 'transparent',
+                      color: showDraft ? 'var(--fg)' : 'var(--fg-tertiary)',
                     }}
                   >
                     Original Draft
@@ -167,18 +169,17 @@ export default function ColdEmailPage() {
                 </div>
 
                 {/* Email content */}
-                <div className="glass-card overflow-hidden">
-                  <div className="flex items-center justify-between px-5 py-3.5 border-b"
-                    style={{ borderColor: 'var(--border-color)' }}>
+                <div className="card overflow-hidden">
+                  <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
                     <div className="flex items-center gap-2">
-                      <Mail className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
-                      <span className="text-sm font-semibold">
+                      <Mail className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                      <span className="text-[13px] font-semibold">
                         {showDraft ? 'AI Draft' : 'Humanized Email'}
                       </span>
                     </div>
                     <button onClick={handleCopy}
-                      className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-all"
-                      style={{ color: 'var(--color-accent)', background: 'var(--accent-bg)' }}>
+                      className="flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg"
+                      style={{ color: 'var(--accent)', background: 'var(--accent-subtle)' }}>
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copied ? 'Copied!' : 'Copy'}
                     </button>
@@ -188,8 +189,7 @@ export default function ColdEmailPage() {
                       <motion.pre
                         key={showDraft ? 'draft' : 'humanized'}
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="text-sm whitespace-pre-wrap font-sans leading-relaxed"
-                        style={{ color: 'var(--foreground)' }}
+                        className="text-[13px] whitespace-pre-wrap font-sans leading-relaxed"
                       >
                         {showDraft ? result.draft : result.humanized}
                       </motion.pre>
@@ -199,32 +199,30 @@ export default function ColdEmailPage() {
 
                 {/* Changes list */}
                 {result.changes.length > 0 && !showDraft && (
-                  <div className="glass-card p-5">
-                    <p className="text-xs font-bold mb-3 gradient-text">
+                  <div className="card p-5">
+                    <p className="eyebrow mb-3" style={{ color: 'var(--accent)' }}>
                       Humanization Changes
                     </p>
                     <ul className="space-y-2.5">
                       {result.changes.map((change, i) => (
-                        <li key={i} className="flex items-start gap-2.5 text-xs" style={{ color: 'var(--muted)' }}>
-                          <ArrowRight className="w-3 h-3 mt-0.5 shrink-0" style={{ color: 'var(--color-accent)' }} />
+                        <li key={i} className="flex items-start gap-2.5 text-[12px]" style={{ color: 'var(--fg-secondary)' }}>
+                          <ArrowRight className="w-3 h-3 mt-0.5 shrink-0" style={{ color: 'var(--accent)' }} />
                           {change}
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
-              </motion.div>
+              </div>
             ) : (
-              <div className="glass-card p-14 text-center">
-                <div className="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: 'var(--glow)' }}>
-                  <Mail className="w-7 h-7" style={{ color: 'var(--muted-2)' }} />
-                </div>
-                <p className="text-sm font-medium" style={{ color: 'var(--muted)' }}>
+              <div className="card p-14 text-center">
+                <Mail className="w-8 h-8 mx-auto mb-3" style={{ color: 'var(--fg-tertiary)' }} />
+                <p className="text-[13px]" style={{ color: 'var(--fg-secondary)' }}>
                   Select an application and generate a cold email
                 </p>
               </div>
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </Shell>
