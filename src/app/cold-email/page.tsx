@@ -10,6 +10,9 @@ import Shell from '@/components/Shell';
 import { loadState, saveState, type AppState, type Application } from '@/lib/store';
 import { generateColdEmail } from '@/lib/ai';
 
+const fadeUp = { hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
+const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
+
 export default function ColdEmailPage() {
   const router = useRouter();
   const [state, setState] = useState<AppState | null>(null);
@@ -53,37 +56,39 @@ export default function ColdEmailPage() {
 
   return (
     <Shell>
-      <div className="max-w-3xl mx-auto px-6 py-10">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="display text-4xl mb-1">Cold Email</h1>
-          <p className="text-sm mb-8" style={{ color: 'var(--fg-2)' }}>
+      <div className="max-w-[720px] mx-auto px-6 md:px-12 py-12">
+        <motion.div variants={stagger} initial="hidden" animate="visible">
+          <motion.h1 variants={fadeUp} className="display text-4xl mb-1" style={{ color: 'var(--fg)' }}>
+            Cold Email
+          </motion.h1>
+          <motion.p variants={fadeUp} className="text-sm mb-10" style={{ color: 'var(--fg-muted)' }}>
             Generate a personalized email, then humanize it.
-          </p>
+          </motion.p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-10">
           {/* Left */}
           <div className="space-y-4">
-            <p className="text-xs font-medium" style={{ color: 'var(--fg-3)' }}>Select application</p>
+            <p className="section-label" style={{ fontSize: '12px' }}>Select application</p>
             {state.applications.length === 0 ? (
-              <div className="flex items-center gap-2.5 p-3 rounded-md border" style={{ borderColor: 'var(--border)', color: 'var(--amber)' }}>
+              <div className="flex items-center gap-2.5 py-3 border-b" style={{ borderColor: 'var(--border)', color: 'var(--amber)' }}>
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <p className="text-[13px]">Add applications first.</p>
               </div>
             ) : (
-              <div className="space-y-1 max-h-72 overflow-y-auto">
+              <div className="border-t max-h-72 overflow-y-auto" style={{ borderColor: 'var(--border)' }}>
                 {state.applications.map(app => (
                   <button key={app.id} onClick={() => setSelectedApp(app)}
-                    className="w-full text-left p-3 rounded-md border transition-colors"
+                    className="w-full text-left py-3 border-b transition-colors"
                     style={{
-                      borderColor: selectedApp?.id === app.id ? 'var(--accent)' : 'var(--border)',
-                      background: selectedApp?.id === app.id ? 'var(--accent-muted)' : 'transparent',
+                      borderColor: 'var(--border)',
+                      background: selectedApp?.id === app.id ? 'var(--surface)' : 'transparent',
                     }}>
                     <div className="flex items-center gap-2.5">
-                      <Building2 className="w-4 h-4 shrink-0" style={{ color: 'var(--fg-3)' }} />
+                      <Building2 className="w-4 h-4 shrink-0" style={{ color: 'var(--fg-muted)' }} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-medium truncate">{app.company}</p>
-                        <p className="text-[12px]" style={{ color: 'var(--fg-3)' }}>{app.role}</p>
+                        <p className="text-[13px] font-medium truncate" style={{ color: 'var(--fg)' }}>{app.company}</p>
+                        <p className="text-[12px]" style={{ color: 'var(--fg-muted)' }}>{app.role}</p>
                       </div>
                       {app.coldEmail && <span className="text-[11px]" style={{ color: 'var(--green)' }}>Drafted</span>}
                     </div>
@@ -93,8 +98,8 @@ export default function ColdEmailPage() {
             )}
 
             <button onClick={handleGenerate} disabled={!selectedApp || loading}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium text-white cursor-pointer disabled:opacity-40"
-              style={{ background: 'var(--accent)' }}>
+              className="w-full inline-flex items-center justify-center gap-2 py-3 text-sm font-medium cursor-pointer disabled:opacity-40"
+              style={{ background: 'var(--btn-bg)', color: 'var(--btn-fg)', borderRadius: 0, border: 'none' }}>
               {loading ? (
                 <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{ animation: 'spin 0.6s linear infinite' }} /> Generating...</>
               ) : (
@@ -107,25 +112,27 @@ export default function ColdEmailPage() {
           <div>
             {result ? (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-                <div className="flex gap-1 p-0.5 rounded-md" style={{ background: 'var(--surface)' }}>
+                <div className="flex gap-0 border" style={{ borderColor: 'var(--border)', borderRadius: '4px' }}>
                   {['Humanized', 'Original'].map((label, i) => (
                     <button key={label}
                       onClick={() => setShowDraft(i === 1)}
-                      className="flex-1 py-1.5 rounded text-[12px] font-medium transition-colors"
+                      className="flex-1 py-2 text-[12px] font-medium transition-colors border-r last:border-r-0"
                       style={{
-                        background: (i === 0 ? !showDraft : showDraft) ? 'var(--bg)' : 'transparent',
-                        color: (i === 0 ? !showDraft : showDraft) ? 'var(--fg)' : 'var(--fg-3)',
-                        boxShadow: (i === 0 ? !showDraft : showDraft) ? '0 1px 2px rgba(0,0,0,0.05)' : 'none',
+                        background: (i === 0 ? !showDraft : showDraft) ? 'var(--surface)' : 'transparent',
+                        color: (i === 0 ? !showDraft : showDraft) ? 'var(--fg)' : 'var(--fg-muted)',
+                        borderColor: 'var(--border)',
+                        borderRadius: 0,
                       }}>
                       {label}
                     </button>
                   ))}
                 </div>
 
-                <div className="rounded-md border overflow-hidden" style={{ borderColor: 'var(--border)' }}>
-                  <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-                    <span className="text-[13px] font-medium">{showDraft ? 'AI draft' : 'Humanized'}</span>
-                    <button onClick={handleCopy} className="flex items-center gap-1 text-[12px]" style={{ color: 'var(--accent)' }}>
+                <div className="border overflow-hidden" style={{ borderColor: 'var(--border)', borderRadius: '4px' }}>
+                  <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: 'var(--border)' }}>
+                    <span className="section-label" style={{ fontSize: '11px' }}>{showDraft ? 'AI draft' : 'Humanized'}</span>
+                    <button onClick={handleCopy} className="flex items-center gap-1 text-[12px] no-underline hover:underline"
+                      style={{ color: 'var(--accent)' }}>
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copied ? 'Copied' : 'Copy'}
                     </button>
@@ -133,7 +140,7 @@ export default function ColdEmailPage() {
                   <div className="p-4">
                     <AnimatePresence mode="wait">
                       <motion.pre key={showDraft ? 'd' : 'h'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="text-[13px] whitespace-pre-wrap font-sans leading-relaxed">
+                        className="text-[13px] whitespace-pre-wrap font-sans leading-relaxed" style={{ color: 'var(--body)' }}>
                         {showDraft ? result.draft : result.humanized}
                       </motion.pre>
                     </AnimatePresence>
@@ -141,11 +148,11 @@ export default function ColdEmailPage() {
                 </div>
 
                 {result.changes.length > 0 && !showDraft && (
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium" style={{ color: 'var(--fg-3)' }}>Changes made</p>
+                  <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+                    <p className="section-label" style={{ fontSize: '11px' }}>Changes made</p>
                     {result.changes.map((c, i) => (
-                      <div key={i} className="flex items-start gap-2 text-[12px]" style={{ color: 'var(--fg-2)' }}>
-                        <ArrowRight className="w-3 h-3 mt-0.5 shrink-0" style={{ color: 'var(--fg-3)' }} />
+                      <div key={i} className="flex items-start gap-2 text-[12px]" style={{ color: 'var(--body)' }}>
+                        <ArrowRight className="w-3 h-3 mt-0.5 shrink-0" style={{ color: 'var(--fg-muted)' }} />
                         {c}
                       </div>
                     ))}
@@ -153,9 +160,9 @@ export default function ColdEmailPage() {
                 )}
               </motion.div>
             ) : (
-              <div className="rounded-md border p-14 text-center" style={{ borderColor: 'var(--border)' }}>
-                <Mail className="w-6 h-6 mx-auto mb-2" style={{ color: 'var(--fg-3)' }} />
-                <p className="text-[13px]" style={{ color: 'var(--fg-3)' }}>Email appears here</p>
+              <div className="border p-14 text-center" style={{ borderColor: 'var(--border)', borderRadius: '4px' }}>
+                <Mail className="w-6 h-6 mx-auto mb-2" style={{ color: 'var(--fg-muted)' }} />
+                <p className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>Email appears here</p>
               </div>
             )}
           </div>

@@ -16,6 +16,9 @@ const STATUSES: Status[] = ['applied', 'interview', 'offer', 'rejected'];
 const statusColor = (s: string) =>
   s === 'offer' ? 'var(--green)' : s === 'interview' ? 'var(--amber)' : s === 'rejected' ? 'var(--red)' : 'var(--accent)';
 
+const fadeUp = { hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
+const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
+
 export default function TrackerPage() {
   const router = useRouter();
   const [state, setState] = useState<AppState | null>(null);
@@ -66,37 +69,42 @@ export default function TrackerPage() {
 
   return (
     <Shell>
-      <div className="max-w-3xl mx-auto px-6 py-10">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-end justify-between mb-8">
-          <h1 className="display text-4xl">Applications</h1>
-          <button onClick={() => setShowAdd(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-white cursor-pointer"
-            style={{ background: 'var(--accent)' }}>
-            <Plus className="w-3.5 h-3.5" /> Add
-          </button>
-        </motion.div>
+      <div className="max-w-[720px] mx-auto px-6 md:px-12 py-12">
+        <motion.div variants={stagger} initial="hidden" animate="visible">
+          <motion.div variants={fadeUp} className="flex items-end justify-between mb-10">
+            <h1 className="display text-4xl" style={{ color: 'var(--fg)' }}>Applications</h1>
+            <button onClick={() => setShowAdd(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium cursor-pointer"
+              style={{ background: 'var(--btn-bg)', color: 'var(--btn-fg)', borderRadius: 0, border: 'none' }}>
+              <Plus className="w-3.5 h-3.5" /> Add
+            </button>
+          </motion.div>
 
-        {/* Search + filter */}
-        <div className="flex gap-3 flex-wrap mb-6">
-          <div className="flex-1 min-w-[180px] relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--fg-3)' }} />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..."
-              className="w-full pl-9 pr-3 py-2 rounded-md border text-sm outline-none"
-              style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)' }} />
-          </div>
-          <div className="flex gap-1">
-            {(['all', ...STATUSES] as const).map(s => (
-              <button key={s} onClick={() => setFilter(s)}
-                className="px-2.5 py-1.5 rounded-md text-[12px] font-medium capitalize transition-colors"
-                style={{
-                  color: filter === s ? 'var(--fg)' : 'var(--fg-3)',
-                  background: filter === s ? 'var(--surface)' : 'transparent',
-                }}>
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
+          {/* Search + filter */}
+          <motion.div variants={fadeUp} className="flex gap-3 flex-wrap mb-6 pb-6 border-b" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex-1 min-w-[180px] relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--fg-muted)' }} />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..."
+                className="w-full pl-9 pr-3 py-2 border text-sm outline-none"
+                style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)', borderRadius: 0 }} />
+            </div>
+            <div className="flex gap-0">
+              {(['all', ...STATUSES] as const).map(s => (
+                <button key={s} onClick={() => setFilter(s)}
+                  className="px-3 py-2 text-[12px] font-medium capitalize border transition-colors"
+                  style={{
+                    color: filter === s ? 'var(--fg)' : 'var(--fg-muted)',
+                    background: filter === s ? 'var(--surface)' : 'transparent',
+                    borderColor: 'var(--border)',
+                    borderRadius: 0,
+                    marginLeft: '-1px',
+                  }}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
 
         {/* Modal */}
         <AnimatePresence>
@@ -105,26 +113,26 @@ export default function TrackerPage() {
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="fixed inset-0 z-50 bg-black/40" onClick={() => setShowAdd(false)} />
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
-                className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm z-50 p-5 rounded-lg border"
-                style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
+                className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm z-50 p-5 border"
+                style={{ background: 'var(--bg)', borderColor: 'var(--border)', borderRadius: '4px' }}>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="display text-xl">Add application</h3>
-                  <button onClick={() => setShowAdd(false)} style={{ color: 'var(--fg-3)' }}><X className="w-4 h-4" /></button>
+                  <h3 className="display text-xl" style={{ color: 'var(--fg)' }}>Add application</h3>
+                  <button onClick={() => setShowAdd(false)} style={{ color: 'var(--fg-muted)' }}><X className="w-4 h-4" /></button>
                 </div>
                 <div className="space-y-3 mb-4">
                   <input value={newApp.company} onChange={e => setNewApp({ ...newApp, company: e.target.value })}
-                    placeholder="Company" className="w-full px-3 py-2 rounded-md border text-sm outline-none"
-                    style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)' }} />
+                    placeholder="Company" className="w-full px-3 py-2.5 border text-sm outline-none"
+                    style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)', borderRadius: 0 }} />
                   <input value={newApp.role} onChange={e => setNewApp({ ...newApp, role: e.target.value })}
-                    placeholder="Role" className="w-full px-3 py-2 rounded-md border text-sm outline-none"
-                    style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)' }} />
+                    placeholder="Role" className="w-full px-3 py-2.5 border text-sm outline-none"
+                    style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)', borderRadius: 0 }} />
                   <textarea value={newApp.notes} onChange={e => setNewApp({ ...newApp, notes: e.target.value })}
-                    rows={3} placeholder="Notes (optional)" className="w-full px-3 py-2 rounded-md border text-sm outline-none resize-none"
-                    style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)' }} />
+                    rows={3} placeholder="Notes (optional)" className="w-full px-3 py-2.5 border text-sm outline-none resize-none"
+                    style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)', borderRadius: 0 }} />
                 </div>
                 <button onClick={addApp} disabled={!newApp.company.trim() || !newApp.role.trim()}
-                  className="w-full px-4 py-2.5 rounded-md text-sm font-medium text-white cursor-pointer disabled:opacity-40"
-                  style={{ background: 'var(--accent)' }}>Add</button>
+                  className="w-full py-3 text-sm font-medium cursor-pointer disabled:opacity-40"
+                  style={{ background: 'var(--btn-bg)', color: 'var(--btn-fg)', borderRadius: 0, border: 'none' }}>Add</button>
               </motion.div>
             </>
           )}
@@ -132,20 +140,21 @@ export default function TrackerPage() {
 
         {/* List */}
         {apps.length === 0 ? (
-          <p className="text-sm py-16 text-center" style={{ color: 'var(--fg-3)' }}>
+          <p className="text-sm py-16 text-center" style={{ color: 'var(--fg-muted)' }}>
             {search || filter !== 'all' ? 'No matches.' : 'No applications yet.'}
           </p>
         ) : (
-          <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
+          <div>
             {apps.map(app => (
-              <motion.div key={app.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-4 group">
+              <motion.div key={app.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="py-4 border-b group" style={{ borderColor: 'var(--border)' }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <Building2 className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--fg-3)' }} />
+                    <Building2 className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--fg-muted)' }} />
                     <div className="min-w-0">
-                      <p className="text-[13px] font-medium truncate">{app.company}</p>
-                      <p className="text-[12px]" style={{ color: 'var(--fg-3)' }}>{app.role}</p>
-                      <div className="flex items-center gap-3 mt-1 text-[11px]" style={{ color: 'var(--fg-3)' }}>
+                      <p className="text-[13px] font-medium truncate" style={{ color: 'var(--fg)' }}>{app.company}</p>
+                      <p className="text-[12px]" style={{ color: 'var(--fg-muted)' }}>{app.role}</p>
+                      <div className="flex items-center gap-3 mt-1 text-[11px]" style={{ color: 'var(--fg-muted)' }}>
                         <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{app.dateApplied}</span>
                         {app.matchScore !== undefined && <span>Match {app.matchScore}%</span>}
                       </div>
@@ -153,7 +162,7 @@ export default function TrackerPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <select value={app.status} onChange={e => updateStatus(app.id, e.target.value as Status)}
-                      className="text-[11px] font-medium px-2 py-1 rounded-md border-none outline-none cursor-pointer capitalize appearance-none"
+                      className="text-[11px] font-medium px-2 py-1 border-none outline-none cursor-pointer capitalize appearance-none"
                       style={{ background: 'transparent', color: statusColor(app.status) }}>
                       {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -168,12 +177,12 @@ export default function TrackerPage() {
                     <textarea defaultValue={app.notes}
                       onBlur={e => { updateNotes(app.id, e.target.value); setEditingId(null); }}
                       autoFocus rows={2}
-                      className="w-full px-3 py-2 rounded-md border text-[12px] outline-none resize-none"
-                      style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)' }} />
+                      className="w-full px-3 py-2 border text-[12px] outline-none resize-none"
+                      style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)', borderRadius: 0 }} />
                   </div>
                 ) : (
                   <button onClick={() => setEditingId(app.id)}
-                    className="mt-1.5 ml-7 flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--fg-3)' }}>
+                    className="mt-1.5 ml-7 flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--fg-muted)' }}>
                     <MessageSquare className="w-3 h-3" /> {app.notes || 'Add notes...'}
                   </button>
                 )}

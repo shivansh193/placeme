@@ -87,25 +87,24 @@ export default function PortfolioPage() {
           <div className="px-6 py-3 border-b flex items-center gap-3" style={{ borderColor: 'var(--border)' }}>
             <div className="relative">
               <button onClick={() => setShowPicker(!showPicker)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-md border text-[13px] font-medium"
-                style={{ borderColor: 'var(--border)' }}>
-                <cat.icon className="w-3.5 h-3.5" style={{ color: 'var(--fg-3)' }} />
+                className="flex items-center gap-2 px-3 py-1.5 border text-[13px] font-medium"
+                style={{ borderColor: 'var(--border)', borderRadius: 0, background: 'var(--bg)', color: 'var(--fg)' }}>
+                <cat.icon className="w-3.5 h-3.5" style={{ color: 'var(--fg-muted)' }} />
                 {cat.label}
-                <ChevronDown className="w-3 h-3" style={{ color: 'var(--fg-3)' }} />
+                <ChevronDown className="w-3 h-3" style={{ color: 'var(--fg-muted)' }} />
               </button>
               <AnimatePresence>
                 {showPicker && (
                   <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-                    className="absolute top-full left-0 mt-1 w-44 rounded-md border shadow-lg z-10 overflow-hidden"
-                    style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
+                    className="absolute top-full left-0 mt-1 w-44 border z-10 overflow-hidden"
+                    style={{ background: 'var(--bg)', borderColor: 'var(--border)', borderRadius: '4px' }}>
                     {CATEGORIES.map(c => (
                       <button key={c.value}
                         onClick={() => { setCategory(c.value); setShowPicker(false); }}
                         className="flex items-center gap-2 w-full px-3 py-2 text-[13px] text-left"
                         style={{
-                          color: c.value === category ? 'var(--fg)' : 'var(--fg-2)',
+                          color: c.value === category ? 'var(--fg)' : 'var(--body)',
                           fontWeight: c.value === category ? 600 : 400,
-                          background: c.value === category ? 'var(--surface)' : 'transparent',
                         }}>
                         <c.icon className="w-3.5 h-3.5" /> {c.label}
                       </button>
@@ -114,24 +113,24 @@ export default function PortfolioPage() {
                 )}
               </AnimatePresence>
             </div>
-            <span className="text-[12px]" style={{ color: 'var(--fg-3)' }}>Describe your {category} in natural language</span>
+            <span className="text-[12px]" style={{ color: 'var(--fg-muted)' }}>Describe your {category} in natural language</span>
           </div>
 
           <div className="flex-1 overflow-y-auto p-6 space-y-3">
             {messages.length === 0 && (
               <div className="text-center py-20">
-                <p className="text-sm mb-1" style={{ color: 'var(--fg-3)' }}>Start typing about your {category}</p>
-                <p className="text-xs" style={{ color: 'var(--fg-3)' }}>e.g. &quot;{cat.example}&quot;</p>
+                <p className="text-sm mb-1" style={{ color: 'var(--fg-muted)' }}>Start typing about your {category}</p>
+                <p className="text-xs" style={{ color: 'var(--fg-muted)' }}>e.g. &quot;{cat.example}&quot;</p>
               </div>
             )}
             {messages.map(msg => (
               <motion.div key={msg.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className="max-w-[75%] px-3.5 py-2.5 rounded-lg text-[13px] leading-relaxed whitespace-pre-wrap"
+                <div className="max-w-[75%] px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap"
                   style={{
-                    background: msg.role === 'user' ? 'var(--accent)' : 'var(--surface)',
-                    color: msg.role === 'user' ? 'white' : 'var(--fg)',
-                    border: msg.role === 'assistant' ? '1px solid var(--border)' : 'none',
+                    background: msg.role === 'user' ? 'var(--surface)' : 'transparent',
+                    color: msg.role === 'user' ? 'var(--fg)' : 'var(--body)',
+                    borderRadius: 0,
                   }}>
                   {msg.content}
                 </div>
@@ -139,7 +138,7 @@ export default function PortfolioPage() {
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="px-3.5 py-2.5 rounded-lg border" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+                <div className="px-3.5 py-2.5" style={{ color: 'var(--fg-muted)' }}>
                   <div className="flex gap-1.5"><span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" /></div>
                 </div>
               </div>
@@ -153,12 +152,12 @@ export default function PortfolioPage() {
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
                 placeholder={`Tell me about your ${category}...`}
-                className="flex-1 px-3 py-2 rounded-md border text-sm outline-none"
-                style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+                className="flex-1 px-3 py-2.5 border text-sm outline-none"
+                style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--fg)', borderRadius: 0 }}
               />
               <button onClick={handleSend} disabled={!input.trim() || loading}
-                className="px-3 py-2 rounded-md text-white disabled:opacity-40 cursor-pointer"
-                style={{ background: 'var(--accent)' }}>
+                className="px-3 py-2.5 text-sm font-medium disabled:opacity-40 cursor-pointer"
+                style={{ background: 'var(--btn-bg)', color: 'var(--btn-fg)', borderRadius: 0, border: 'none' }}>
                 <Send className="w-4 h-4" />
               </button>
             </div>
@@ -166,27 +165,27 @@ export default function PortfolioPage() {
         </div>
 
         {/* Preview */}
-        <div className="w-full md:w-80 overflow-y-auto p-6" style={{ background: 'var(--bg)' }}>
+        <div className="w-full md:w-72 overflow-y-auto p-6" style={{ background: 'var(--bg)' }}>
           <div className="flex items-center justify-between mb-5">
-            <p className="text-xs font-medium" style={{ color: 'var(--fg-3)' }}>Portfolio</p>
-            <span className="text-xs" style={{ color: 'var(--fg-3)' }}>{state.portfolio.length}</span>
+            <p className="section-label" style={{ fontSize: '12px' }}>Portfolio</p>
+            <span className="text-[12px]" style={{ color: 'var(--fg-muted)' }}>{state.portfolio.length}</span>
           </div>
           {state.portfolio.length === 0 ? (
-            <p className="text-[13px] py-12 text-center" style={{ color: 'var(--fg-3)' }}>Items appear here as you add them.</p>
+            <p className="text-[13px] py-12 text-center" style={{ color: 'var(--fg-muted)' }}>Items appear here as you add them.</p>
           ) : (
-            <div className="space-y-2">
+            <div className="border-t" style={{ borderColor: 'var(--border)' }}>
               {state.portfolio.map(item => {
                 const Icon = CAT_ICONS[item.category] || Code2;
                 return (
                   <motion.div key={item.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }}
-                    className="p-3 rounded-md border group" style={{ borderColor: 'var(--border)' }}>
+                    className="py-3 border-b group" style={{ borderColor: 'var(--border)' }}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <Icon className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--fg-3)' }} />
+                        <Icon className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--fg-muted)' }} />
                         <div className="min-w-0">
-                          <p className="text-[13px] font-medium truncate">{item.title}</p>
-                          {item.subtitle && <p className="text-[12px] truncate" style={{ color: 'var(--fg-3)' }}>{item.subtitle}</p>}
-                          <p className="text-[12px] mt-1 line-clamp-2" style={{ color: 'var(--fg-2)' }}>{item.description}</p>
+                          <p className="text-[13px] font-medium truncate" style={{ color: 'var(--fg)' }}>{item.title}</p>
+                          {item.subtitle && <p className="text-[12px] truncate" style={{ color: 'var(--fg-muted)' }}>{item.subtitle}</p>}
+                          <p className="text-[12px] mt-1 line-clamp-2" style={{ color: 'var(--body)' }}>{item.description}</p>
                         </div>
                       </div>
                       <button onClick={() => removeItem(item.id)}

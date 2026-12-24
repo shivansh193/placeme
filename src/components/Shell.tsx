@@ -1,12 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import Link from 'next/link';
 import {
-  LayoutDashboard, FolderOpen, FileText, ListChecks, Mail,
-  Moon, Sun, Menu, X,
+  LayoutDashboard, FolderOpen, FileText, ListChecks, Mail, Menu, X,
 } from 'lucide-react';
 
 const NAV = [
@@ -20,129 +18,91 @@ const NAV = [
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('placeme_dark');
-    if (stored === 'true' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      setDark(true);
-      document.documentElement.classList.add('dark');
+    const stored = localStorage.getItem('placeme-theme');
+    if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      setDark(true); document.documentElement.classList.add('dark');
     }
   }, []);
 
-  const toggle = useCallback(() => {
-    setDark(p => {
-      const next = !p;
+  const toggleTheme = () => {
+    setDark(d => {
+      const next = !d;
       document.documentElement.classList.toggle('dark', next);
-      localStorage.setItem('placeme_dark', String(next));
+      localStorage.setItem('placeme-theme', next ? 'dark' : 'light');
       return next;
     });
-  }, []);
+  };
 
   return (
     <div className="flex h-screen" style={{ background: 'var(--bg)' }}>
-      {/* Sidebar — desktop */}
-      <nav
-        className="hidden md:flex flex-col w-52 shrink-0 border-r py-5 px-3"
-        style={{ borderColor: 'var(--border)' }}
-      >
-        <Link href="/dashboard" className="display text-lg px-3 mb-8">
+      {/* Desktop sidebar */}
+      <nav className="hidden md:flex flex-col w-48 shrink-0 border-r py-5 px-4"
+        style={{ borderColor: 'var(--border)' }}>
+        <Link href="/dashboard" className="display text-lg mb-8 block" style={{ color: 'var(--fg)' }}>
           PlaceMe
         </Link>
-
         <div className="flex-1 space-y-0.5">
           {NAV.map(n => {
-            const active = pathname === n.href || pathname.startsWith(n.href + '/');
+            const active = pathname === n.href;
             return (
-              <Link
-                key={n.href}
-                href={n.href}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[13px] transition-colors"
+              <Link key={n.href} href={n.href}
+                className="flex items-center gap-2.5 px-2.5 py-2 text-[13px] transition-colors"
                 style={{
-                  color: active ? 'var(--fg)' : 'var(--fg-3)',
+                  color: active ? 'var(--fg)' : 'var(--fg-muted)',
                   fontWeight: active ? 600 : 400,
-                  background: active ? 'var(--surface)' : 'transparent',
-                }}
-              >
-                <n.icon className="w-4 h-4" strokeWidth={active ? 2 : 1.5} />
+                }}>
+                <n.icon className="w-4 h-4" />
                 {n.label}
               </Link>
             );
           })}
         </div>
-
-        <button
-          onClick={toggle}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-md text-[12px]"
-          style={{ color: 'var(--fg-3)' }}
-        >
-          {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+        <button onClick={toggleTheme}
+          className="text-[12px] text-left px-2.5 py-2"
+          style={{ color: 'var(--fg-muted)' }}>
           {dark ? 'Light mode' : 'Dark mode'}
         </button>
       </nav>
 
-      {/* Top bar — mobile */}
-      <div
-        className="md:hidden fixed inset-x-0 top-0 z-50 h-11 flex items-center justify-between px-4 border-b"
-        style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
-      >
-        <Link href="/dashboard" className="display text-base">PlaceMe</Link>
-        <div className="flex items-center gap-1">
-          <button onClick={toggle} className="p-2" style={{ color: 'var(--fg-3)' }}>
-            {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-          <button onClick={() => setOpen(true)} className="p-2" style={{ color: 'var(--fg-2)' }}>
-            <Menu className="w-5 h-5" />
-          </button>
-        </div>
+      {/* Mobile header */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 h-12 border-b"
+        style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
+        <Link href="/dashboard" className="display text-base" style={{ color: 'var(--fg)' }}>PlaceMe</Link>
+        <button onClick={() => setMobileOpen(true)} style={{ color: 'var(--fg)' }}><Menu className="w-5 h-5" /></button>
       </div>
 
       {/* Mobile drawer */}
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="md:hidden fixed inset-0 z-50 bg-black/40"
-              onClick={() => setOpen(false)}
-            />
-            <motion.nav
-              initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="md:hidden fixed inset-y-0 left-0 z-50 w-56 border-r flex flex-col py-4 px-3"
-              style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
-            >
-              <div className="flex items-center justify-between px-3 mb-6">
-                <span className="display text-lg">PlaceMe</span>
-                <button onClick={() => setOpen(false)} style={{ color: 'var(--fg-3)' }}>
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              {NAV.map(n => {
-                const active = pathname === n.href;
-                return (
-                  <Link
-                    key={n.href} href={n.href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-sm"
-                    style={{
-                      color: active ? 'var(--fg)' : 'var(--fg-3)',
-                      fontWeight: active ? 600 : 400,
-                      background: active ? 'var(--surface)' : 'transparent',
-                    }}
-                  >
-                    <n.icon className="w-4 h-4" />
-                    {n.label}
-                  </Link>
-                );
-              })}
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
+      {mobileOpen && (
+        <>
+          <div className="fixed inset-0 z-50 bg-black/40 md:hidden" onClick={() => setMobileOpen(false)} />
+          <div className="fixed top-0 left-0 bottom-0 w-56 z-50 border-r p-5 md:hidden"
+            style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}>
+            <div className="flex items-center justify-between mb-6">
+              <span className="display text-base" style={{ color: 'var(--fg)' }}>PlaceMe</span>
+              <button onClick={() => setMobileOpen(false)} style={{ color: 'var(--fg-muted)' }}><X className="w-4 h-4" /></button>
+            </div>
+            {NAV.map(n => {
+              const active = pathname === n.href;
+              return (
+                <Link key={n.href} href={n.href} onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2.5 px-2 py-2 text-[13px]"
+                  style={{ color: active ? 'var(--fg)' : 'var(--fg-muted)', fontWeight: active ? 600 : 400 }}>
+                  <n.icon className="w-4 h-4" /> {n.label}
+                </Link>
+              );
+            })}
+            <button onClick={toggleTheme} className="text-[12px] mt-4 px-2" style={{ color: 'var(--fg-muted)' }}>
+              {dark ? 'Light mode' : 'Dark mode'}
+            </button>
+          </div>
+        </>
+      )}
 
       {/* Content */}
-      <main className="flex-1 overflow-y-auto md:pt-0 pt-11">
+      <main className="flex-1 overflow-y-auto md:pt-0 pt-12">
         {children}
       </main>
     </div>
