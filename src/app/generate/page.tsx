@@ -69,9 +69,15 @@ export default function GeneratePage() {
   };
 
   const scoreColor = (score: number) => {
-    if (score >= 75) return 'var(--color-success)';
-    if (score >= 50) return 'var(--color-warning)';
-    return 'var(--color-danger)';
+    if (score >= 75) return '#10B981';
+    if (score >= 50) return '#F59E0B';
+    return '#EF4444';
+  };
+
+  const scoreGradient = (score: number) => {
+    if (score >= 75) return 'linear-gradient(135deg, #10B981, #06B6D4)';
+    if (score >= 50) return 'linear-gradient(135deg, #F59E0B, #F97316)';
+    return 'linear-gradient(135deg, #EF4444, #EC4899)';
   };
 
   return (
@@ -100,52 +106,51 @@ export default function GeneratePage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium mb-1.5">Company</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>Company</label>
                 <input
                   value={company}
                   onChange={e => setCompany(e.target.value)}
                   placeholder="e.g. Google"
-                  className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none"
+                  className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                   style={{ background: 'var(--card)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5">Role</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>Role</label>
                 <input
                   value={role}
                   onChange={e => setRole(e.target.value)}
                   placeholder="e.g. SWE Intern"
-                  className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none"
+                  className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                   style={{ background: 'var(--card)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1.5">Job Description</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>Job Description</label>
               <textarea
                 value={jd}
                 onChange={e => setJd(e.target.value)}
                 rows={12}
                 placeholder="Paste the full job description here..."
-                className="w-full px-4 py-3 rounded-lg border text-sm outline-none resize-none"
+                className="w-full px-4 py-3 rounded-xl border text-sm outline-none resize-none transition-all"
                 style={{ background: 'var(--card)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
               />
             </div>
             <button
               onClick={handleGenerate}
               disabled={!jd.trim() || loading}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-medium transition-all disabled:opacity-40"
-              style={{ background: 'var(--color-accent)' }}
+              className="btn-primary w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-medium"
             >
               {loading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Generating...
+                  <span>Generating...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  Generate Tailored Resume
+                  <span>Generate Tailored Resume</span>
                 </>
               )}
             </button>
@@ -160,19 +165,26 @@ export default function GeneratePage() {
                 className="space-y-4"
               >
                 {/* Match score */}
-                <div className="rounded-xl border p-4 flex items-center gap-4"
-                  style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}>
+                <div className="glass-card p-5 flex items-center gap-5">
                   <div className="relative w-16 h-16">
                     <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
-                      <path className="stroke-current opacity-20"
+                      <path
+                        stroke="currentColor"
+                        className="opacity-10"
                         style={{ color: scoreColor(result.matchScore) }}
                         strokeWidth="3" fill="none"
                         d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                      <path className="stroke-current"
-                        style={{ color: scoreColor(result.matchScore) }}
+                      <path
+                        stroke="url(#scoreGrad)"
                         strokeWidth="3" fill="none" strokeLinecap="round"
                         strokeDasharray={`${result.matchScore}, 100`}
                         d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                      <defs>
+                        <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor={scoreColor(result.matchScore)} />
+                          <stop offset="100%" stopColor={result.matchScore >= 75 ? '#06B6D4' : result.matchScore >= 50 ? '#F97316' : '#EC4899'} />
+                        </linearGradient>
+                      </defs>
                     </svg>
                     <span className="absolute inset-0 flex items-center justify-center text-sm font-bold"
                       style={{ color: scoreColor(result.matchScore) }}>
@@ -180,8 +192,8 @@ export default function GeneratePage() {
                     </span>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">Match Score</p>
-                    <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                    <p className="text-sm font-bold">Match Score</p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>
                       {result.matchScore >= 75 ? 'Great match! Your portfolio aligns well.' :
                        result.matchScore >= 50 ? 'Decent match. Consider adding more relevant items.' :
                        'Low match. Build up your portfolio for better results.'}
@@ -190,22 +202,21 @@ export default function GeneratePage() {
                 </div>
 
                 {/* Resume */}
-                <div className="rounded-xl border overflow-hidden"
-                  style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}>
-                  <div className="flex items-center justify-between px-4 py-3 border-b"
+                <div className="glass-card overflow-hidden">
+                  <div className="flex items-center justify-between px-5 py-3.5 border-b"
                     style={{ borderColor: 'var(--border-color)' }}>
                     <div className="flex items-center gap-2">
                       <FileText className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
-                      <span className="text-sm font-medium">Generated Resume</span>
+                      <span className="text-sm font-semibold">Generated Resume</span>
                     </div>
                     <button onClick={handleCopy}
-                      className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors"
-                      style={{ color: 'var(--color-accent)' }}>
+                      className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-all"
+                      style={{ color: 'var(--color-accent)', background: 'var(--accent-bg)' }}>
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copied ? 'Copied!' : 'Copy'}
                     </button>
                   </div>
-                  <div className="p-4 max-h-96 overflow-y-auto">
+                  <div className="p-5 max-h-96 overflow-y-auto">
                     <pre className="text-sm whitespace-pre-wrap font-sans leading-relaxed"
                       style={{ color: 'var(--foreground)' }}>
                       {result.resume}
@@ -213,15 +224,16 @@ export default function GeneratePage() {
                   </div>
                 </div>
 
-                <p className="text-xs text-center" style={{ color: 'var(--muted)' }}>
+                <p className="text-xs text-center font-medium" style={{ color: 'var(--muted-2)' }}>
                   Application automatically saved to your tracker.
                 </p>
               </motion.div>
             ) : (
-              <div className="rounded-xl border p-12 text-center"
-                style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}>
-                <FileText className="w-10 h-10 mx-auto mb-3" style={{ color: 'var(--muted-2)' }} />
-                <p className="text-sm" style={{ color: 'var(--muted)' }}>
+              <div className="glass-card p-14 text-center">
+                <div className="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: 'var(--glow)' }}>
+                  <FileText className="w-7 h-7" style={{ color: 'var(--muted-2)' }} />
+                </div>
+                <p className="text-sm font-medium" style={{ color: 'var(--muted)' }}>
                   Your generated resume will appear here
                 </p>
               </div>

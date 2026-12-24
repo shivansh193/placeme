@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   GraduationCap, Briefcase, Code2, Wrench, Award,
-  Send, Trash2, ChevronDown,
+  Send, Trash2, ChevronDown, Sparkles,
 } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { loadState, saveState, type AppState, type PortfolioItem } from '@/lib/store';
@@ -123,10 +123,13 @@ export default function PortfolioPage() {
             <div className="relative">
               <button
                 onClick={() => setShowCatPicker(!showCatPicker)}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors"
+                className="flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-all"
                 style={{ borderColor: 'var(--border-color)', background: 'var(--card)' }}
               >
-                <selectedCat.icon className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
+                <div className="w-6 h-6 rounded-lg flex items-center justify-center"
+                  style={{ background: 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))' }}>
+                  <selectedCat.icon className="w-3.5 h-3.5 text-white" />
+                </div>
                 {selectedCat.label}
                 <ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--muted)' }} />
               </button>
@@ -134,13 +137,13 @@ export default function PortfolioPage() {
                 {showCatPicker && (
                   <motion.div
                     initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}
-                    className="absolute top-full left-0 mt-1 w-56 rounded-xl border shadow-lg z-10 overflow-hidden"
-                    style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}
+                    className="absolute top-full left-0 mt-1 w-56 rounded-2xl border shadow-lg z-10 overflow-hidden"
+                    style={{ background: 'var(--card)', borderColor: 'var(--border-color)', backdropFilter: 'blur(16px)' }}
                   >
                     {CATEGORIES.map(cat => (
                       <button key={cat.value}
                         onClick={() => { setCategory(cat.value); setShowCatPicker(false); }}
-                        className="flex items-center gap-3 w-full px-4 py-3 text-sm text-left transition-colors"
+                        className="flex items-center gap-3 w-full px-4 py-3 text-sm text-left transition-all"
                         style={{
                           background: cat.value === category ? 'var(--accent-bg)' : 'transparent',
                           color: cat.value === category ? 'var(--color-accent)' : 'var(--foreground)',
@@ -161,14 +164,19 @@ export default function PortfolioPage() {
           {/* Chat messages */}
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
             {messages.length === 0 && (
-              <div className="text-center py-16 space-y-3">
-                <selectedCat.icon className="w-10 h-10 mx-auto" style={{ color: 'var(--muted-2)' }} />
-                <p className="text-sm" style={{ color: 'var(--muted)' }}>
-                  Start typing about your {category} and I&apos;ll structure it for your portfolio.
-                </p>
-                <p className="text-xs" style={{ color: 'var(--muted-2)' }}>
-                  Try: &quot;{selectedCat.example}&quot;
-                </p>
+              <div className="text-center py-16 space-y-4">
+                <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center animate-float"
+                  style={{ background: 'var(--glow)' }}>
+                  <selectedCat.icon className="w-7 h-7" style={{ color: 'var(--muted-2)' }} />
+                </div>
+                <div>
+                  <p className="text-sm font-medium mb-1" style={{ color: 'var(--muted)' }}>
+                    Start typing about your {category}
+                  </p>
+                  <p className="text-xs max-w-sm mx-auto" style={{ color: 'var(--muted-2)' }}>
+                    Try: &quot;{selectedCat.example}&quot;
+                  </p>
+                </div>
               </div>
             )}
             {messages.map(msg => (
@@ -181,7 +189,9 @@ export default function PortfolioPage() {
                 <div
                   className="max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap"
                   style={{
-                    background: msg.role === 'user' ? 'var(--color-accent)' : 'var(--card)',
+                    background: msg.role === 'user'
+                      ? 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))'
+                      : 'var(--card)',
                     color: msg.role === 'user' ? 'white' : 'var(--foreground)',
                     border: msg.role === 'assistant' ? '1px solid var(--border-color)' : 'none',
                   }}
@@ -192,8 +202,8 @@ export default function PortfolioPage() {
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="px-4 py-3 rounded-2xl border" style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}>
-                  <div className="flex gap-1">
+                <div className="px-4 py-3 rounded-2xl glass-card">
+                  <div className="flex gap-1.5">
                     <span className="typing-dot" />
                     <span className="typing-dot" />
                     <span className="typing-dot" />
@@ -212,14 +222,13 @@ export default function PortfolioPage() {
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
                 placeholder={`Tell me about your ${category}...`}
-                className="flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none"
+                className="flex-1 px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                 style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
               />
               <button
                 onClick={handleSend}
                 disabled={!input.trim() || loading}
-                className="px-4 py-2.5 rounded-xl text-white transition-all disabled:opacity-40"
-                style={{ background: 'var(--color-accent)' }}
+                className="btn-primary px-4 py-3 rounded-xl disabled:opacity-40"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -229,7 +238,10 @@ export default function PortfolioPage() {
 
         {/* Portfolio preview */}
         <div className="w-full md:w-[400px] overflow-y-auto p-6" style={{ background: 'var(--background)' }}>
-          <h2 className="font-semibold mb-4">Portfolio Preview</h2>
+          <div className="flex items-center gap-2 mb-5">
+            <Sparkles className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
+            <h2 className="font-semibold text-sm">Portfolio Preview</h2>
+          </div>
           {state.portfolio.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-sm" style={{ color: 'var(--muted)' }}>
@@ -245,8 +257,7 @@ export default function PortfolioPage() {
                     key={item.id}
                     initial={{ opacity: 0, x: 10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="rounded-xl border p-4 group"
-                    style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}
+                    className="glass-card p-4 group"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-3 min-w-0">
@@ -275,7 +286,7 @@ export default function PortfolioPage() {
                     {Object.keys(item.details).length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {Object.entries(item.details).map(([key, val]) => (
-                          <span key={key} className="text-[10px] px-2 py-0.5 rounded-full"
+                          <span key={key} className="text-[10px] px-2 py-0.5 rounded-full font-medium"
                             style={{ background: 'var(--accent-bg)', color: 'var(--color-accent)' }}>
                             {key}: {val}
                           </span>

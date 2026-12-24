@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Plus, X, Search, Filter,
+  Plus, X, Search,
   Building2, Briefcase, Calendar, MessageSquare, Trash2,
 } from 'lucide-react';
 import Shell from '@/components/Shell';
@@ -108,44 +108,44 @@ export default function TrackerPage() {
           </div>
           <button
             onClick={() => setShowAdd(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-medium"
-            style={{ background: 'var(--color-accent)' }}
+            className="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium"
           >
-            <Plus className="w-4 h-4" /> Add
+            <Plus className="w-4 h-4" />
+            <span>Add</span>
           </button>
         </div>
 
         {/* Search and filter */}
-        <div className="flex gap-3">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--muted-2)' }} />
+        <div className="flex gap-3 flex-wrap">
+          <div className="flex-1 min-w-[200px] relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--muted-2)' }} />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search applications..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-lg border text-sm outline-none"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm outline-none transition-all"
               style={{ background: 'var(--card)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
             />
           </div>
           <div className="flex gap-1.5">
             <button
               onClick={() => setFilterStatus('all')}
-              className="px-3 py-2 rounded-lg text-xs font-medium border transition-colors"
+              className="px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all"
               style={{
                 background: filterStatus === 'all' ? 'var(--accent-bg)' : 'var(--card)',
                 color: filterStatus === 'all' ? 'var(--color-accent)' : 'var(--muted)',
-                borderColor: 'var(--border-color)',
+                borderColor: filterStatus === 'all' ? 'var(--color-accent)' : 'var(--border-color)',
               }}>
               All
             </button>
             {STATUS_OPTIONS.map(opt => (
               <button key={opt.value}
                 onClick={() => setFilterStatus(opt.value)}
-                className="px-3 py-2 rounded-lg text-xs font-medium border transition-colors"
+                className="px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all"
                 style={{
                   background: filterStatus === opt.value ? opt.bg : 'var(--card)',
                   color: filterStatus === opt.value ? opt.color : 'var(--muted)',
-                  borderColor: 'var(--border-color)',
+                  borderColor: filterStatus === opt.value ? opt.color : 'var(--border-color)',
                 }}>
                 {opt.label}
               </button>
@@ -159,17 +159,17 @@ export default function TrackerPage() {
             <>
               <motion.div
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/40 z-50"
+                className="fixed inset-0 z-50"
+                style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
                 onClick={() => setShowAdd(false)}
               />
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md z-50 rounded-2xl p-6 space-y-4"
-                style={{ background: 'var(--card)' }}
+                initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md z-50 glass-card p-6 space-y-5"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold">Add Application</h3>
-                  <button onClick={() => setShowAdd(false)} className="p-1.5" style={{ color: 'var(--muted)' }}>
+                  <h3 className="font-bold">Add Application</h3>
+                  <button onClick={() => setShowAdd(false)} className="p-1.5 rounded-lg transition-colors" style={{ color: 'var(--muted)' }}>
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -178,14 +178,14 @@ export default function TrackerPage() {
                     value={newApp.company}
                     onChange={e => setNewApp({ ...newApp, company: e.target.value })}
                     placeholder="Company name"
-                    className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none"
+                    className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                     style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                   />
                   <input
                     value={newApp.role}
                     onChange={e => setNewApp({ ...newApp, role: e.target.value })}
                     placeholder="Role"
-                    className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none"
+                    className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
                     style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                   />
                   <textarea
@@ -193,17 +193,16 @@ export default function TrackerPage() {
                     onChange={e => setNewApp({ ...newApp, notes: e.target.value })}
                     rows={3}
                     placeholder="Notes (optional)"
-                    className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none resize-none"
+                    className="w-full px-4 py-3 rounded-xl border text-sm outline-none resize-none transition-all"
                     style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                   />
                 </div>
                 <button
                   onClick={addApp}
                   disabled={!newApp.company.trim() || !newApp.role.trim()}
-                  className="w-full py-2.5 rounded-xl text-white text-sm font-medium disabled:opacity-40"
-                  style={{ background: 'var(--color-accent)' }}
+                  className="btn-primary w-full py-3 rounded-xl text-sm font-medium"
                 >
-                  Add Application
+                  <span>Add Application</span>
                 </button>
               </motion.div>
             </>
@@ -212,10 +211,11 @@ export default function TrackerPage() {
 
         {/* Applications list */}
         {filteredApps.length === 0 ? (
-          <div className="text-center py-16 rounded-xl border"
-            style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}>
-            <Briefcase className="w-10 h-10 mx-auto mb-3" style={{ color: 'var(--muted-2)' }} />
-            <p className="text-sm" style={{ color: 'var(--muted)' }}>
+          <div className="text-center py-16 glass-card">
+            <div className="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: 'var(--glow)' }}>
+              <Briefcase className="w-7 h-7" style={{ color: 'var(--muted-2)' }} />
+            </div>
+            <p className="text-sm font-medium" style={{ color: 'var(--muted)' }}>
               {search || filterStatus !== 'all' ? 'No matching applications' : 'No applications yet. Start tracking!'}
             </p>
           </div>
@@ -229,36 +229,36 @@ export default function TrackerPage() {
                   layout
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-xl border p-4 group"
-                  style={{ background: 'var(--card)', borderColor: 'var(--border-color)' }}
+                  className="glass-card p-4 group"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-1">
-                        <Building2 className="w-4 h-4 shrink-0" style={{ color: 'var(--muted)' }} />
-                        <p className="font-medium text-sm truncate">{app.company}</p>
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                          style={{ background: 'var(--accent-bg)' }}>
+                          <Building2 className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm truncate">{app.company}</p>
+                          <p className="text-xs" style={{ color: 'var(--muted)' }}>{app.role}</p>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3 mb-2">
-                        <Briefcase className="w-4 h-4 shrink-0" style={{ color: 'var(--muted-2)' }} />
-                        <p className="text-sm" style={{ color: 'var(--muted)' }}>{app.role}</p>
-                      </div>
-                      <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--muted-2)' }}>
+                      <div className="flex items-center gap-4 text-xs mt-2 ml-11" style={{ color: 'var(--muted-2)' }}>
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           {app.dateApplied}
                         </span>
                         {app.matchScore !== undefined && (
-                          <span>Match: {app.matchScore}%</span>
+                          <span className="font-medium" style={{ color: 'var(--color-accent)' }}>Match: {app.matchScore}%</span>
                         )}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {/* Status dropdown */}
                       <select
                         value={app.status}
                         onChange={e => updateStatus(app.id, e.target.value as Status)}
-                        className="text-xs font-medium px-2.5 py-1.5 rounded-full border-none outline-none cursor-pointer appearance-none"
+                        className="text-[11px] font-semibold px-3 py-1.5 rounded-full border-none outline-none cursor-pointer appearance-none"
                         style={{ background: st.bg, color: st.color }}
                       >
                         {STATUS_OPTIONS.map(opt => (
@@ -275,22 +275,21 @@ export default function TrackerPage() {
                     </div>
                   </div>
 
-                  {/* Expandable notes */}
                   {editingId === app.id ? (
-                    <div className="mt-3">
+                    <div className="mt-3 ml-11">
                       <textarea
                         defaultValue={app.notes}
                         onBlur={e => { updateNotes(app.id, e.target.value); setEditingId(null); }}
                         autoFocus
                         rows={2}
-                        className="w-full px-3 py-2 rounded-lg border text-xs outline-none resize-none"
+                        className="w-full px-3 py-2 rounded-xl border text-xs outline-none resize-none transition-all"
                         style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                       />
                     </div>
                   ) : (
                     <button
                       onClick={() => setEditingId(app.id)}
-                      className="mt-3 flex items-center gap-1.5 text-xs"
+                      className="mt-2 ml-11 flex items-center gap-1.5 text-xs transition-colors"
                       style={{ color: 'var(--muted-2)' }}
                     >
                       <MessageSquare className="w-3 h-3" />

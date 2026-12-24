@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, Briefcase, GraduationCap, Target } from 'lucide-react';
+import { Zap, ArrowRight, Briefcase, GraduationCap, Target, Sparkles } from 'lucide-react';
 import { loadState, saveState, type AppState } from '@/lib/store';
 
 export default function HomePage() {
@@ -32,11 +32,19 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--background)' }}>
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden" style={{ background: 'var(--background)' }}>
+      {/* Background decoration */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-[40%] -right-[20%] w-[600px] h-[600px] rounded-full opacity-[0.07]"
+          style={{ background: 'radial-gradient(circle, var(--gradient-from), transparent 70%)' }} />
+        <div className="absolute -bottom-[30%] -left-[10%] w-[500px] h-[500px] rounded-full opacity-[0.05]"
+          style={{ background: 'radial-gradient(circle, var(--gradient-to), transparent 70%)' }} />
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-lg"
+        className="w-full max-w-lg relative z-10"
       >
         {step === 0 && (
           <motion.div
@@ -44,34 +52,46 @@ export default function HomePage() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="text-center space-y-8"
           >
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mx-auto"
-              style={{ background: 'var(--color-accent)' }}>
-              <Sparkles className="w-8 h-8 text-white" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mx-auto animate-float"
+              style={{ background: 'linear-gradient(135deg, var(--gradient-from), var(--gradient-to))', boxShadow: '0 8px 30px rgba(99, 102, 241, 0.25)' }}>
+              <Zap className="w-8 h-8 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight mb-3">Welcome to PlaceMe</h1>
-              <p style={{ color: 'var(--muted)' }} className="text-lg">
-                Your AI-powered career assistant. Build your portfolio, generate tailored resumes, and land your dream job.
+              <h1 className="text-4xl font-bold tracking-tight mb-3">
+                Welcome to <span className="gradient-text">PlaceMe</span>
+              </h1>
+              <p style={{ color: 'var(--muted)' }} className="text-lg leading-relaxed max-w-md mx-auto">
+                Your AI-powered career assistant. Build your portfolio, generate tailored resumes, and land your dream role.
               </p>
             </div>
             <div className="grid grid-cols-3 gap-3 text-center">
               {[
-                { icon: GraduationCap, label: 'Build Portfolio' },
-                { icon: Briefcase, label: 'Get Placed' },
-                { icon: Target, label: 'Track Progress' },
+                { icon: GraduationCap, label: 'Build Portfolio', desc: 'Chat to add items' },
+                { icon: Briefcase, label: 'Get Placed', desc: 'AI-tailored resumes' },
+                { icon: Target, label: 'Track Progress', desc: 'All apps in one view' },
               ].map((item, i) => (
-                <div key={i} className="p-4 rounded-xl" style={{ background: 'var(--card)' }}>
-                  <item.icon className="w-6 h-6 mx-auto mb-2" style={{ color: 'var(--color-accent)' }} />
-                  <p className="text-xs font-medium" style={{ color: 'var(--muted)' }}>{item.label}</p>
-                </div>
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 + i * 0.1 }}
+                  className="p-4 rounded-2xl glass-card stat-card"
+                >
+                  <div className="w-10 h-10 rounded-xl mx-auto mb-3 flex items-center justify-center"
+                    style={{ background: 'var(--accent-bg)' }}>
+                    <item.icon className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />
+                  </div>
+                  <p className="text-xs font-semibold mb-0.5">{item.label}</p>
+                  <p className="text-[10px]" style={{ color: 'var(--muted-2)' }}>{item.desc}</p>
+                </motion.div>
               ))}
             </div>
             <button
               onClick={() => setStep(1)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-medium transition-transform hover:scale-[1.02] active:scale-[0.98]"
-              style={{ background: 'var(--color-accent)' }}
+              className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-medium text-sm"
             >
-              Get Started <ArrowRight className="w-4 h-4" />
+              <span>Get Started</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </motion.div>
         )}
@@ -80,45 +100,44 @@ export default function HomePage() {
           <motion.div
             key="form"
             initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-            className="rounded-2xl p-8 space-y-6"
-            style={{ background: 'var(--card)', boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06)' }}
+            className="glass-card p-8 space-y-6"
           >
             <div>
-              <h2 className="text-xl font-semibold mb-1">Tell us about yourself</h2>
+              <h2 className="text-xl font-bold mb-1">Tell us about yourself</h2>
               <p className="text-sm" style={{ color: 'var(--muted)' }}>This helps us personalize your experience.</p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1.5">Your Name</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>Your Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={e => setName(e.target.value)}
                   placeholder="e.g. Alex Johnson"
-                  className="w-full px-4 py-2.5 rounded-lg border text-sm transition-colors outline-none"
+                  className="w-full px-4 py-3 rounded-xl border text-sm transition-all"
                   style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5">Target Role</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>Target Role</label>
                 <input
                   type="text"
                   value={targetRole}
                   onChange={e => setTargetRole(e.target.value)}
                   placeholder="e.g. Software Engineer, Product Manager"
-                  className="w-full px-4 py-2.5 rounded-lg border text-sm transition-colors outline-none"
+                  className="w-full px-4 py-3 rounded-xl border text-sm transition-all"
                   style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5">Quick Bio</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>Quick Bio</label>
                 <textarea
                   value={bio}
                   onChange={e => setBio(e.target.value)}
                   rows={3}
-                  placeholder="Tell us a bit about yourself — your background, interests, what you're looking for..."
-                  className="w-full px-4 py-2.5 rounded-lg border text-sm transition-colors outline-none resize-none"
+                  placeholder="Tell us a bit about yourself..."
+                  className="w-full px-4 py-3 rounded-xl border text-sm transition-all resize-none"
                   style={{ background: 'var(--background)', borderColor: 'var(--border-color)', color: 'var(--foreground)' }}
                 />
               </div>
@@ -126,17 +145,17 @@ export default function HomePage() {
 
             <div className="flex gap-3">
               <button onClick={() => setStep(0)}
-                className="px-5 py-2.5 rounded-lg border text-sm font-medium transition-colors"
+                className="px-5 py-3 rounded-xl border text-sm font-medium transition-all hover:border-[var(--border-hover)]"
                 style={{ borderColor: 'var(--border-color)', color: 'var(--muted)' }}>
                 Back
               </button>
               <button
                 onClick={handleComplete}
                 disabled={!name.trim() || !targetRole.trim()}
-                className="flex-1 px-5 py-2.5 rounded-lg text-white text-sm font-medium transition-all disabled:opacity-40"
-                style={{ background: 'var(--color-accent)' }}
+                className="btn-primary flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-medium"
               >
-                Start Building
+                <Sparkles className="w-4 h-4" />
+                <span>Start Building</span>
               </button>
             </div>
           </motion.div>
