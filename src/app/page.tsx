@@ -226,7 +226,7 @@ export default function LandingPage() {
               <motion.p variants={fadeUp}
                 className="mb-8 max-w-lg"
                 style={{ fontSize: 'clamp(18px, 3vw, 24px)', color: '#525252', lineHeight: 1.4 }}>
-                Your placement journey, organized. Four tools in one platform to land the role you deserve.
+                AI-powered portfolio builder, resume generator, application tracker, and cold email drafter — everything a student needs to land their dream placement, in one tool.
               </motion.p>
               <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
                 <Link href="/app"
