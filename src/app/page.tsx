@@ -270,11 +270,18 @@ export default function LandingPage() {
               { value: '0', label: 'accounts needed' },
               { value: '100%', label: 'browser-based' },
               { value: '∞', label: 'free usage' },
-            ].map(s => (
-              <div key={s.label} className="py-6 px-4 text-center transition-colors duration-200 hover:bg-[var(--surface)]">
+            ].map((s, i) => (
+              <motion.div
+                key={s.label}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.1, ease: 'easeOut' }}
+                className="py-6 px-4 text-center transition-colors duration-200 hover:bg-[var(--surface)]"
+              >
                 <p className="display text-2xl md:text-3xl mb-1" style={{ color: 'var(--accent)' }}>{s.value}</p>
                 <p className="text-[11px] uppercase tracking-[0.08em]" style={{ color: '#525252' }}>{s.label}</p>
-              </div>
+              </motion.div>
             ))}
           </motion.div>
         </ScrollSection>
