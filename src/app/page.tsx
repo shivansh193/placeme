@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { motion, useInView, useScroll, useMotionValueEvent } from 'framer-motion';
+import { motion, useInView, useScroll, useMotionValueEvent, useSpring, useTransform } from 'framer-motion';
 import { useRef, useState } from 'react';
 import {
   FolderOpen, FileText, Mail, ListChecks, ArrowRight,
@@ -127,12 +127,18 @@ function AppMockup() {
 export default function LandingPage() {
   const [mobileNav, setMobileNav] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 20));
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
+      {/* Scroll progress bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left"
+        style={{ scaleX, background: 'var(--accent)' }}
+      />
       {/* Navbar */}
       <motion.nav
         initial={{ y: -20, opacity: 0 }}
