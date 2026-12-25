@@ -110,7 +110,23 @@ export default function ColdEmailPage() {
 
           {/* Right */}
           <div>
-            {result ? (
+            {loading ? (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border" style={{ borderColor: 'var(--border)', borderRadius: '4px' }}>
+                <div className="px-4 py-2.5 border-b" style={{ borderColor: 'var(--border)' }}>
+                  <span className="section-label" style={{ fontSize: '11px' }}>Drafting</span>
+                </div>
+                <div className="p-4 space-y-3">
+                  {[90, 100, 75, 95, 60, 85, 70, 100, 50].map((w, i) => (
+                    <div key={i} className="rounded" style={{
+                      width: `${w}%`, height: '12px',
+                      background: 'var(--surface)',
+                      animation: `pulse 1.5s ease-in-out ${i * 0.1}s infinite`,
+                    }} />
+                  ))}
+                </div>
+                <style>{`@keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }`}</style>
+              </motion.div>
+            ) : result ? (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                 <div className="flex gap-0 border" style={{ borderColor: 'var(--border)', borderRadius: '4px' }}>
                   {['Humanized', 'Original'].map((label, i) => (

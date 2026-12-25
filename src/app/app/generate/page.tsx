@@ -112,7 +112,23 @@ export default function GeneratePage() {
           </div>
 
           <div>
-            {result ? (
+            {loading ? (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border" style={{ borderColor: 'var(--border)', borderRadius: '4px' }}>
+                <div className="px-4 py-2.5 border-b" style={{ borderColor: 'var(--border)' }}>
+                  <span className="section-label" style={{ fontSize: '11px' }}>Generating</span>
+                </div>
+                <div className="p-4 space-y-3">
+                  {[100, 85, 92, 70, 88, 60, 95, 75, 80].map((w, i) => (
+                    <div key={i} className="rounded" style={{
+                      width: `${w}%`, height: '12px',
+                      background: 'var(--surface)',
+                      animation: `pulse 1.5s ease-in-out ${i * 0.1}s infinite`,
+                    }} />
+                  ))}
+                </div>
+                <style>{`@keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }`}</style>
+              </motion.div>
+            ) : result ? (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
                 <div className="flex items-center gap-4 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
                   <div className="text-center">
