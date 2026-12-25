@@ -145,7 +145,14 @@ export default function LandingPage() {
           backdropFilter: scrolled ? 'blur(12px)' : 'none',
         }}>
         <div className="max-w-[960px] mx-auto px-6 md:px-12 flex items-center justify-between h-14">
-          <Link href="/" className="display text-lg no-underline" style={{ color: 'var(--fg)' }}>PlaceMe</Link>
+          <Link href="/" className="display text-lg no-underline flex items-center gap-2" style={{ color: 'var(--fg)' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="#2563EB" strokeWidth="1.5"/>
+              <circle cx="12" cy="9" r="2.5" fill="#2563EB" opacity="0.3"/>
+              <circle cx="12" cy="9" r="1" fill="#2563EB"/>
+            </svg>
+            PlaceMe
+          </Link>
           <div className="hidden md:flex items-center gap-6">
             <a href="#features" className="text-[13px] no-underline transition-colors" style={{ color: 'var(--fg-muted)' }}
               onMouseEnter={e => { e.currentTarget.style.color = 'var(--fg)'; }}
