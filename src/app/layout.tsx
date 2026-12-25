@@ -27,6 +27,12 @@ export const metadata: Metadata = {
     title: "PlaceMe — Your AI Career Assistant",
     description: "Four AI-powered tools in one platform: portfolio builder, resume generator, application tracker, and cold email drafter.",
     type: "website",
+    siteName: "PlaceMe",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PlaceMe — Your AI Career Assistant",
+    description: "Build your portfolio, generate tailored resumes, and land your dream job with AI.",
   },
 };
 
