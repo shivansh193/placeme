@@ -146,9 +146,10 @@ export default function LandingPage() {
         transition={{ duration: 0.4 }}
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{
-          background: scrolled ? 'var(--bg)' : 'transparent',
+          background: scrolled ? 'color-mix(in srgb, var(--bg) 85%, transparent)' : 'transparent',
           borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
-          backdropFilter: scrolled ? 'blur(12px)' : 'none',
+          backdropFilter: scrolled ? 'blur(16px) saturate(1.2)' : 'none',
+          WebkitBackdropFilter: scrolled ? 'blur(16px) saturate(1.2)' : 'none',
         }}>
         <div className="max-w-[960px] mx-auto px-6 md:px-12 flex items-center justify-between h-14">
           <Link href="/" className="display text-lg no-underline flex items-center gap-2" style={{ color: 'var(--fg)' }}>
