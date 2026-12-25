@@ -255,6 +255,23 @@ export default function LandingPage() {
           </motion.div>
         </ScrollSection>
 
+        {/* Stats */}
+        <ScrollSection className="pb-16">
+          <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-px border" style={{ borderColor: 'var(--border)' }}>
+            {[
+              { value: '4', label: 'AI tools' },
+              { value: '0', label: 'accounts needed' },
+              { value: '100%', label: 'browser-based' },
+              { value: '∞', label: 'free usage' },
+            ].map(s => (
+              <div key={s.label} className="py-6 px-4 text-center transition-colors duration-200 hover:bg-[var(--surface)]">
+                <p className="display text-2xl md:text-3xl mb-1" style={{ color: 'var(--accent)' }}>{s.value}</p>
+                <p className="text-[11px] uppercase tracking-[0.08em]" style={{ color: '#525252' }}>{s.label}</p>
+              </div>
+            ))}
+          </motion.div>
+        </ScrollSection>
+
         {/* Features */}
         <section id="features">
           <ScrollSection>
@@ -356,6 +373,23 @@ export default function LandingPage() {
           </div>
         </footer>
       </div>
+
+      {/* Back to top */}
+      <motion.button
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: scrolled ? 1 : 0, scale: scrolled ? 1 : 0.8 }}
+        transition={{ duration: 0.2 }}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className="fixed bottom-6 right-6 w-10 h-10 flex items-center justify-center border transition-colors z-50"
+        style={{ background: 'var(--bg)', borderColor: 'var(--border)', pointerEvents: scrolled ? 'auto' : 'none' }}
+        onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; }}
+        onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--fg)'; }}
+        aria-label="Back to top"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
+      </motion.button>
     </div>
   );
 }
