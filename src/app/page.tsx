@@ -208,7 +208,14 @@ export default function LandingPage() {
             <div>
               <motion.h1 variants={fadeUp}
                 className="display-italic mb-5"
-                style={{ fontSize: 'clamp(40px, 8vw, 72px)', color: 'var(--fg)' }}>
+                style={{
+                  fontSize: 'clamp(40px, 8vw, 72px)',
+                  background: 'linear-gradient(90deg, var(--fg) 0%, var(--fg) 40%, var(--accent) 50%, var(--fg) 60%, var(--fg) 100%)',
+                  backgroundSize: '200% 100%',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  animation: 'textShimmer 4s ease-in-out infinite',
+                }}>
                 PlaceMe
               </motion.h1>
               <motion.p variants={fadeUp}
@@ -361,9 +368,7 @@ export default function LandingPage() {
             </div>
             <span style={{ color: 'var(--border)' }}>|</span>
             <a href="https://github.com/shivansh193/placeme" target="_blank" rel="noopener noreferrer"
-              className="text-[12px] no-underline transition-colors" style={{ color: '#525252' }}
-              onMouseEnter={e => { e.currentTarget.style.color = 'var(--accent)'; }}
-              onMouseLeave={e => { e.currentTarget.style.color = '#525252'; }}>
+              className="text-[12px] editorial-link" style={{ color: '#525252' }}>
               GitHub
             </a>
             <span style={{ color: 'var(--border)' }}>|</span>
