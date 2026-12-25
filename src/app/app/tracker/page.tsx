@@ -140,9 +140,29 @@ export default function TrackerPage() {
 
         {/* List */}
         {apps.length === 0 ? (
-          <p className="text-sm py-16 text-center" style={{ color: 'var(--fg-muted)' }}>
-            {search || filter !== 'all' ? 'No matches.' : 'No applications yet.'}
-          </p>
+          <div className="py-20 text-center">
+            {search || filter !== 'all' ? (
+              <p className="text-sm" style={{ color: 'var(--fg-muted)' }}>No matches.</p>
+            ) : (
+              <>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" className="mx-auto mb-4" style={{ opacity: 0.2 }}>
+                  <rect x="3" y="3" width="18" height="18" rx="1" stroke="var(--fg)" strokeWidth="1"/>
+                  <path d="M8 10h8M8 14h5" stroke="var(--fg)" strokeWidth="1" strokeLinecap="round"/>
+                  <circle cx="17" cy="17" r="4" fill="var(--bg)" stroke="var(--fg)" strokeWidth="1"/>
+                  <path d="M17 15v4M15 17h4" stroke="var(--fg)" strokeWidth="1" strokeLinecap="round"/>
+                </svg>
+                <p className="text-[15px] mb-1" style={{ color: 'var(--fg-muted)' }}>No applications yet</p>
+                <p className="text-[13px] mb-6" style={{ color: 'var(--fg-muted)', opacity: 0.6 }}>
+                  Track your job applications, interviews, and offers
+                </p>
+                <button onClick={() => setShowAdd(true)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 text-[13px] font-medium cursor-pointer"
+                  style={{ background: 'var(--btn-bg)', color: 'var(--btn-fg)', borderRadius: 0, border: 'none' }}>
+                  <Plus className="w-3.5 h-3.5" /> Add your first application
+                </button>
+              </>
+            )}
+          </div>
         ) : (
           <div>
             {apps.map(app => (
