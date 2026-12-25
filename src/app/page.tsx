@@ -175,8 +175,12 @@ export default function LandingPage() {
               Get started <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <button className="md:hidden" onClick={() => setMobileNav(!mobileNav)} style={{ color: 'var(--fg)' }}>
-            {mobileNav ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <button className="md:hidden w-10 h-10 flex items-center justify-center" onClick={() => setMobileNav(!mobileNav)} style={{ color: 'var(--fg)' }} aria-label="Menu">
+            <svg width="18" height="14" viewBox="0 0 18 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <line x1="0" y1="1" x2="18" y2="1" style={{ transition: 'transform 0.3s ease, opacity 0.2s ease', transformOrigin: 'center', transform: mobileNav ? 'translateY(6px) rotate(45deg)' : 'none' }} />
+              <line x1="0" y1="7" x2="18" y2="7" style={{ transition: 'opacity 0.2s ease', opacity: mobileNav ? 0 : 1 }} />
+              <line x1="0" y1="13" x2="18" y2="13" style={{ transition: 'transform 0.3s ease, opacity 0.2s ease', transformOrigin: 'center', transform: mobileNav ? 'translateY(-6px) rotate(-45deg)' : 'none' }} />
+            </svg>
           </button>
         </div>
       </motion.nav>
